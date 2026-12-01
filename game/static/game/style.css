@@ -275,6 +275,8 @@ html:has(dialog[open]) { overflow: hidden; }
 .is-hidden .prompt { color: var(--slate); }
 
 /* History */
+.sort-bar { display: flex; align-items: end; gap: 14px; }
+.sort-bar .field { flex: 0 1 280px; min-width: 0; margin: 0; }
 .history .lead { margin: 6px 0 24px; color: var(--slate); }
 .sessions { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--mist); }
 .sessions li { border-bottom: 2px solid var(--mist); }

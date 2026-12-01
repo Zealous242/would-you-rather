@@ -15,6 +15,7 @@ from django.utils import timezone
 from game.models import Question, Vote
 
 from .models import Answer, PlaySession
+from .views import SORTS
 
 User = get_user_model()
 PASSWORD = "correct-horse-battery"
@@ -229,3 +230,81 @@ class HistoryTests(TestCase):
             reverse("history:detail", args=[PlaySession.objects.get().pk])
         )
         self.assertContains(page, 'class="prompt">Would you rather', count=3)
+
+
+class HistorySortingTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = User.objects.create_user("sam")
+        cls.other = User.objects.create_user("alex")
+        now = timezone.now()
+        # (days ago, minutes long, questions)
+        cls.sessions = {}
+        for name, (user, age, length, answers) in {
+            "old": (cls.user, 9, 5, 3),
+            "middle": (cls.user, 5, 40, 1),
+            "new": (cls.user, 1, 20, 2),
+            "someone else's": (cls.other, 2, 99, 9),
+        }.items():
+            start = now - timedelta(days=age)
+            session = PlaySession.objects.create(
+                user=user,
+                started_at=start,
+                last_answered_at=start + timedelta(minutes=length),
+            )
+            cls.sessions[session.pk] = name
+            for _ in range(answers):
+                Answer.objects.create(
+                    play_session=session,
+                    category_name="c",
+                    option_a="a",
+                    option_b="b",
+                    choice="a",
+                    answered_at=start,
+                )
+
+    def setUp(self):
+        self.client.force_login(self.user)
+
+    def names(self, **params):
+        page = self.client.get(LIST, params)
+        return [self.sessions[s.pk] for s in page.context["sessions"]]
+
+    def test_every_sort(self):
+        expected = {
+            "-date": ["new", "middle", "old"],
+            "date": ["old", "middle", "new"],
+            "-questions": ["old", "new", "middle"],
+            "questions": ["middle", "new", "old"],
+            "-length": ["middle", "new", "old"],
+            "length": ["old", "new", "middle"],
+        }
+        self.assertEqual(set(expected), set(SORTS))
+        for sort, names in expected.items():
+            with self.subTest(sort):
+                self.assertEqual(self.names(sort=sort), names)
+
+    def test_default_and_unknown_sorts_are_newest_first(self):
+        for params in ({}, {"sort": "nonsense"}, {"sort": ""}):
+            self.assertEqual(self.names(**params), ["new", "middle", "old"])
+
+    def test_page_keeps_the_choice(self):
+        page = self.client.get(LIST, {"sort": "-length"})
+        self.assertContains(page, '<option value="-length" selected>')
+        self.assertContains(page, "3 sessions")
+
+    def test_sort_carries_over_to_other_pages(self):
+        now = timezone.now()
+        for i in range(25):
+            PlaySession.objects.create(
+                user=self.user, started_at=now, last_answered_at=now
+            )
+        page = self.client.get(LIST, {"sort": "-questions"})
+        self.assertContains(page, "?sort=-questions&amp;page=2")
+        self.assertEqual(self.sessions[page.context["sessions"][0].pk], "old")
+
+    def test_no_sorting_for_a_single_session(self):
+        self.client.force_login(self.other)
+        page = self.client.get(LIST)
+        self.assertNotContains(page, "Sort by")
+        self.assertContains(page, "1 session<")
