@@ -18,6 +18,7 @@
     {% for answer in session.answers.all %}
     <li>
       <p class="meta">{{ answer.category_name }} &middot; <time datetime="{{ answer.answered_at|date:'c' }}" data-show="time">{{ answer.answered_at|date:"H:i" }} UTC</time>{% if not answer.question_id %} &middot; No longer in the game{% endif %}</p>
+      <h2 class="prompt">Would you rather<span>&hellip;</span></h2>
       <div class="choices">
         <div class="choice{% if answer.choice == 'a' %} picked{% endif %}">{% if answer.choice == "a" %}<span>Your pick</span>{% endif %}{{ answer.option_a }}</div>
         <div class="choice{% if answer.choice == 'b' %} picked{% endif %}">{% if answer.choice == "b" %}<span>Your pick</span>{% endif %}{{ answer.option_b }}</div>

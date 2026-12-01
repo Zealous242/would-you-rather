@@ -250,3 +250,8 @@ class ModerationTests(TestCase):
             self.assertContains(page, 'id="add_option_a"')
             self.assertNotContains(page, 'id="id_option_a"')
         self.assertContains(self.client.get(self.edit), 'id="id_option_a"')
+
+    def test_every_question_is_introduced(self):
+        prompt = 'class="prompt">Would you rather'
+        self.assertContains(self.client.get(LIST), prompt, count=25)
+        self.assertContains(self.client.get(self.delete), prompt, count=1)

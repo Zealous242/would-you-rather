@@ -221,3 +221,11 @@ class HistoryTests(TestCase):
         first = PlaySession.objects.filter(user=self.user).order_by("started_at")[0]
         self.assertEqual(first.started_at, start)
         self.assertEqual(first.last_answered_at, start + timedelta(minutes=10))
+
+    def test_every_answer_is_introduced(self):
+        for number in range(3):
+            self.cast(number)
+        page = self.client.get(
+            reverse("history:detail", args=[PlaySession.objects.get().pk])
+        )
+        self.assertContains(page, 'class="prompt">Would you rather', count=3)

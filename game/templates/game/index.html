@@ -3,8 +3,6 @@
 
 {% block scripts %}<script src="{% static 'game/game.js' %}" defer></script>{% endblock %}
 
-{% block brand %}<h1 class="brand">Would you rather<span>&hellip;</span></h1>{% endblock %}
-
 {% block content %}
   <main class="layout" id="game"
         data-question-url="{% url 'game:next_question' %}"
@@ -45,6 +43,7 @@
         <p class="current" id="current-category">&nbsp;</p>
         <p class="tally"><a href="{% url 'history:list' %}"><strong id="answered">{{ answered }}</strong> answered</a></p>
       </div>
+      <h1 class="prompt">Would you rather<span>&hellip;</span></h1>
       <div class="options" id="options">
         <button type="button" class="option a" data-choice="a" disabled>
           <span class="level" aria-hidden="true"></span>

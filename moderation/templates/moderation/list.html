@@ -58,7 +58,7 @@
     {% for question in page_obj %}
     <li{% if not question.is_active %} class="is-hidden"{% endif %}>
       <div class="question">
-        <p class="pair">{{ question.option_a }} <em>or</em> {{ question.option_b }}</p>
+        <p class="pair"><span class="prompt">Would you rather<span>&hellip;</span></span> {{ question.option_a }} <em>or</em> {{ question.option_b }}</p>
         <p class="meta">{{ question.category.name }} &middot; {{ question.vote_count }} vote{{ question.vote_count|pluralize }}{% if question.vote_count %} ({{ question.percent_a }}% to {{ question.percent_b }}%){% endif %}{% if question.created_at %} &middot; Added <time datetime="{{ question.created_at|date:'c' }}" data-show="day">{{ question.created_at|date:'j M Y' }}</time>{% endif %}{% if not question.is_active %} &middot; <strong>Hidden</strong>{% endif %}</p>
       </div>
       <div class="actions">

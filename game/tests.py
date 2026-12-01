@@ -189,3 +189,12 @@ class GameTests(TestCase):
     def test_page_has_a_reset_button_for_categories(self):
         page = self.client.get(reverse("game:index"), {"category": "food-drink"})
         self.assertContains(page, 'id="reset" aria-label="Reset categories"', count=1)
+
+    def test_question_is_introduced(self):
+        page = self.client.get(reverse("game:index"))
+        self.assertContains(
+            page,
+            '<h1 class="prompt">Would you rather<span>&hellip;</span></h1>',
+            html=True,
+        )
+        self.assertContains(page, "<h1", count=1)
