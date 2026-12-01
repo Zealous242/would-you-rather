@@ -3,13 +3,13 @@
 
 {% block title %}Moderate questions | Would You Rather{% endblock %}
 
-{% block scripts %}<script src="{% static 'moderation/add.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% static 'moderation/modal.js' %}" defer></script>{% endblock %}
 
 {% block content %}
 <main class="moderate">
   <div class="moderate-head">
     <h1>Moderate questions</h1>
-    {% if add_form %}<a class="button" id="add-link" href="{% url 'moderation:add' %}?next={{ request.get_full_path|urlencode:'' }}">Add question</a>{% endif %}
+    {% if add_form %}<a class="button" data-modal="add-dialog" href="{% url 'moderation:add' %}?next={{ request.get_full_path|urlencode:'' }}">Add question</a>{% endif %}
   </div>
 
   {% if messages %}
@@ -51,8 +51,8 @@
         <p class="meta">{{ question.category.name }} &middot; {{ question.vote_count }} vote{{ question.vote_count|pluralize }}{% if not question.is_active %} &middot; <strong>Hidden</strong>{% endif %}</p>
       </div>
       <div class="actions">
-        <a href="{% url 'moderation:edit' question.pk %}?next={{ request.get_full_path|urlencode:'' }}" aria-label="Edit: {{ question }}">Edit</a>
-        <a class="danger" href="{% url 'moderation:delete' question.pk %}?next={{ request.get_full_path|urlencode:'' }}" aria-label="Delete: {{ question }}">Delete</a>
+        <a data-modal="change-dialog" href="{% url 'moderation:edit' question.pk %}?next={{ request.get_full_path|urlencode:'' }}" aria-label="Edit: {{ question }}">Edit</a>
+        <a class="danger" data-modal="change-dialog" href="{% url 'moderation:delete' question.pk %}?next={{ request.get_full_path|urlencode:'' }}" aria-label="Delete: {{ question }}">Delete</a>
       </div>
     </li>
     {% empty %}
@@ -70,14 +70,25 @@
 </main>
 
 {% if add_form %}
-<dialog class="dialog" id="add-dialog" aria-labelledby="add-title">
+<dialog class="dialog" id="add-dialog" aria-label="Add a question">
   <div class="dialog-body">
-    <h2 id="add-title">Add a question</h2>
-    <p class="lead">It appears in the game as soon as you add it.</p>
-    <p class="dialog-error" role="alert" hidden>The question couldn't be added. Check your connection, or reload the page and try again.</p>
-    {% include "accounts/_form.html" with form=add_form next=request.get_full_path submit="Add question" %}
+    <p class="dialog-error" role="alert" hidden></p>
+    <div class="dialog-content">
+      <h2>Add a question</h2>
+      <p class="lead">It appears in the game as soon as you add it.</p>
+      {% include "accounts/_form.html" with form=add_form next=request.get_full_path submit="Add question" %}
+    </div>
     <button type="button" class="cancel">Cancel</button>
   </div>
 </dialog>
 {% endif %}
+
+{# The edit and delete forms are loaded into this one when opened. #}
+<dialog class="dialog" id="change-dialog" data-load>
+  <div class="dialog-body">
+    <p class="dialog-error" role="alert" hidden></p>
+    <div class="dialog-content"></div>
+    <button type="button" class="cancel">Cancel</button>
+  </div>
+</dialog>
 {% endblock %}

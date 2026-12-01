@@ -225,7 +225,28 @@ class ModerationTests(TestCase):
         page = self.client.get(LIST)
         self.assertEqual(page.status_code, 200)
         self.assertNotContains(page, "add-dialog")
-        self.assertNotContains(page, "add-link")
+        self.assertNotContains(page, 'data-modal="add-dialog"')
 
     def test_add_page_still_works_without_javascript(self):
         self.assertContains(self.client.get(ADD), "Add a question")
+
+    # The edit and delete modals
+
+    def test_edit_and_delete_links_open_in_the_modal(self):
+        page = self.client.get(LIST, {"category": "food-drink"})
+        self.assertContains(page, 'id="change-dialog" data-load', count=1)
+        # An edit and a delete link for each of the 20 questions.
+        self.assertContains(page, 'data-modal="change-dialog"', count=40)
+        self.assertContains(page, f'href="{self.edit}?next=')
+        self.assertContains(page, f'href="{self.delete}?next=')
+
+    def test_add_and_edit_fields_have_different_ids(self):
+        # Both can be on the list page at once, where ids must be unique.
+        for page in (
+            self.client.get(LIST),
+            self.client.get(ADD),
+            self.client.post(ADD, self.data(option_a="")),
+        ):
+            self.assertContains(page, 'id="add_option_a"')
+            self.assertNotContains(page, 'id="id_option_a"')
+        self.assertContains(self.client.get(self.edit), 'id="id_option_a"')

@@ -132,9 +132,11 @@ html:has(dialog[open]) { overflow: hidden; }
 .dialog[open] { display: flex; animation: dialog-in .2s var(--ease); }
 .dialog::backdrop { background: rgb(7 26 69 / .65); }
 .dialog-body { flex: 1; min-width: 0; padding: clamp(20px, 5vw, 32px); overflow-y: auto; }
-.dialog h2 { font: 800 1.6rem/1.15 var(--display); letter-spacing: -.02em; }
+.dialog h1, .dialog h2 { margin: 0; color: var(--navy); font: 800 1.6rem/1.15 var(--display); letter-spacing: -.02em; }
 .dialog .lead { margin: 6px 0 20px; color: var(--slate); }
 .dialog-error { margin: 0 0 20px; color: #b3172f; font-weight: 600; }
+.dialog .pair { margin-top: 14px; }
+.dialog-content a { color: var(--cobalt); font-weight: 600; }
 .dialog .cancel {
   width: 100%;
   min-height: 48px;

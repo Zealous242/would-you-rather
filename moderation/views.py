@@ -10,6 +10,10 @@ from game.models import Category, Question
 
 from .forms import QuestionForm
 
+# The add form's fields need their own ids, as the list page can hold it and
+# the edit form at the same time.
+ADD_AUTO_ID = "add_%s"
+
 
 @method_decorator(never_cache, name="dispatch")
 class ModeratorView(PermissionRequiredMixin):
@@ -62,7 +66,9 @@ class QuestionList(ModeratorView, ListView):
             # Start the add form on the category being viewed.
             slug = self.request.GET.get("category")
             viewed = next((c for c in categories if c.slug == slug), None)
-            context["add_form"] = QuestionForm(initial={"category": viewed})
+            context["add_form"] = QuestionForm(
+                initial={"category": viewed}, auto_id=ADD_AUTO_ID
+            )
         return context
 
 
@@ -71,6 +77,9 @@ class QuestionAdd(QuestionChange, CreateView):
     form_class = QuestionForm
     template_name = "moderation/form.html"
     success_message = "Question added."
+
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), "auto_id": ADD_AUTO_ID}
 
 
 class QuestionEdit(QuestionChange, UpdateView):

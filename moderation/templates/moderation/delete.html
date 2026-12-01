@@ -7,7 +7,7 @@
   <h1>Delete this question?</h1>
   <p class="pair">{{ object.option_a }} <em>or</em> {{ object.option_b }}</p>
   {% with votes=object.votes.count %}
-  <p class="lead">{% if votes %}Its {{ votes }} vote{{ votes|pluralize }} will be deleted too. {% endif %}This can't be undone. To keep it but take it out of the game, <a href="{% url 'moderation:edit' object.pk %}{% if next %}?next={{ next|urlencode:'' }}{% endif %}">edit it</a> and untick &ldquo;Show this question in the game&rdquo;.</p>
+  <p class="lead">{% if votes %}Its {{ votes }} vote{{ votes|pluralize }} will be deleted too. {% endif %}This can't be undone. To keep it but take it out of the game, <a data-modal="change-dialog" href="{% url 'moderation:edit' object.pk %}{% if next %}?next={{ next|urlencode:'' }}{% endif %}">edit it</a> and untick &ldquo;Show this question in the game&rdquo;.</p>
   {% endwith %}
   <form method="post">
     {% csrf_token %}
