@@ -2,7 +2,11 @@
 {% load static %}
 
 {% block title %}Register | Would You Rather{% endblock %}
-{% block account %}{% endblock %}
+{% block account %}
+      <div class="guest-links">
+        <a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode:'' }}{% endif %}">Log in</a>
+      </div>
+{% endblock %}
 
 {% block scripts %}<script src="{% static 'accounts/password.js' %}" defer></script>{% endblock %}
 

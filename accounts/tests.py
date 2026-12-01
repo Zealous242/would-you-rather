@@ -329,3 +329,16 @@ class NavbarAndSettingsTests(TestCase):
                     page, '<button class="reveal" type="button"', count=count
                 )
                 self.assertContains(page, "accounts/password.js", count=min(count, 1))
+
+    def test_registration_page_keeps_log_in_in_the_navbar(self):
+        login = reverse("accounts:login")
+        page = Client().get(reverse("accounts:register"))
+        navbar = page.content.decode().split("</header>")[0]
+        self.assertInHTML(f'<a href="{login}">Log in</a>', navbar)
+        self.assertNotIn(">Register</a>", navbar)
+        # It keeps the page to return to after logging in.
+        page = Client().get(
+            reverse("accounts:register"), {"next": "/?category=food-drink"}
+        )
+        navbar = page.content.decode().split("</header>")[0]
+        self.assertIn(f'href="{login}?next=%2F%3Fcategory%3Dfood-drink"', navbar)
