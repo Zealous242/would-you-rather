@@ -1,0 +1,73 @@
+from django.db import models
+from django.db.models import Count, Q
+
+
+class Category(models.Model):
+    name = models.CharField(max_length=80, unique=True)
+    slug = models.SlugField(max_length=80, unique=True)
+    description = models.CharField(max_length=200, blank=True)
+    order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "name"]
+        verbose_name_plural = "categories"
+
+    def __str__(self):
+        return self.name
+
+
+class Question(models.Model):
+    category = models.ForeignKey(
+        Category, on_delete=models.CASCADE, related_name="questions"
+    )
+    option_a = models.CharField(max_length=200)
+    option_b = models.CharField(max_length=200)
+    is_active = models.BooleanField(
+        default=True, help_text="Untick to hide this question from the game."
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["category", "option_a", "option_b"],
+                name="unique_question_per_category",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.option_a} / {self.option_b}"
+
+    def results(self):
+        """Vote counts and whole-number percentages that always total 100."""
+        counts = self.votes.aggregate(
+            a=Count("pk", filter=Q(choice=Vote.Choice.A)),
+            b=Count("pk", filter=Q(choice=Vote.Choice.B)),
+        )
+        total = counts["a"] + counts["b"]
+        percent_a = round(counts["a"] * 100 / total) if total else 0
+        percent_b = 100 - percent_a if total else 0
+        return {"total": total, "percent_a": percent_a, "percent_b": percent_b}
+
+
+class Vote(models.Model):
+    class Choice(models.TextChoices):
+        A = "a", "Option A"
+        B = "b", "Option B"
+
+    question = models.ForeignKey(
+        Question, on_delete=models.CASCADE, related_name="votes"
+    )
+    session_key = models.CharField(max_length=40)
+    choice = models.CharField(max_length=1, choices=Choice.choices)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            # One vote per player per question; answering again moves the vote.
+            models.UniqueConstraint(
+                fields=["question", "session_key"], name="one_vote_per_session"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.get_choice_display()} on question {self.question_id}"

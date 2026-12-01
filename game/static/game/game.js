@@ -1,0 +1,159 @@
+(() => {
+  const game = document.getElementById("game");
+  const $ = (id) => document.getElementById(id);
+  const optionsBox = $("options");
+  const options = [...optionsBox.querySelectorAll(".option")];
+  const boxes = [...document.querySelectorAll("input[name=category]")];
+  const next = $("next");
+  const status = $("status");
+  const csrf = game.querySelector("[name=csrfmiddlewaretoken]").value;
+
+  let question = null; // the question on screen
+  let state = "loading"; // loading | asking | voting | answered | error
+  let loading = null; // AbortController for the request in flight
+  let answered = 0;
+
+  const selectedSlugs = () => boxes.filter((b) => b.checked).map((b) => b.value);
+
+  const query = () => {
+    const params = new URLSearchParams();
+    selectedSlugs().forEach((slug) => params.append("category", slug));
+    return params.toString();
+  };
+
+  function setState(value) {
+    state = value;
+    options.forEach((o) => { o.disabled = value !== "asking"; });
+    next.disabled = value === "loading" || value === "voting";
+    next.textContent =
+      value === "answered" ? "Next question" : value === "error" ? "Try again" : "Skip";
+    optionsBox.classList.toggle("answered", value === "answered");
+    optionsBox.classList.toggle("loading", value === "loading");
+  }
+
+  async function loadQuestion() {
+    if (loading) loading.abort();
+    const request = (loading = new AbortController());
+    setState("loading");
+    status.textContent = "";
+    try {
+      const response = await fetch(`${game.dataset.questionUrl}?${query()}`, {
+        signal: request.signal,
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      if (request.signal.aborted) return;
+      question = data;
+      showQuestion();
+    } catch (error) {
+      if (request.signal.aborted) return;
+      question = null;
+      status.textContent = "Couldn't load a question. Check your connection and try again.";
+      setState("error");
+    }
+  }
+
+  function showQuestion() {
+    $("current-category").textContent = question.category.name;
+    options.forEach((option) => {
+      option.classList.remove("chosen");
+      option.style.setProperty("--level", "0%");
+      option.querySelector(".text").textContent = question[`option_${option.dataset.choice}`];
+      option.querySelector(".percent").textContent = "";
+    });
+    setState("asking");
+    if (question.restarted) {
+      status.textContent = "You've seen every question here, so we're starting over.";
+    }
+  }
+
+  async function choose(choice) {
+    if (state !== "asking") return;
+    setState("voting");
+    status.textContent = "";
+    try {
+      const response = await fetch(
+        game.dataset.voteUrl.replace("/0/", `/${question.id}/`),
+        {
+          method: "POST",
+          headers: { "X-CSRFToken": csrf },
+          body: new URLSearchParams({ choice }),
+        },
+      );
+      if (!response.ok) throw new Error(response.statusText);
+      showResult(await response.json());
+    } catch (error) {
+      setState("asking");
+      status.textContent = "Your vote didn't go through. Choose again.";
+    }
+  }
+
+  function showResult(result) {
+    options.forEach((option) => {
+      const percent = result[`percent_${option.dataset.choice}`];
+      option.querySelector(".percent").textContent = `${percent}%`;
+      option.style.setProperty("--level", `${percent}%`);
+      option.classList.toggle("chosen", option.dataset.choice === result.choice);
+    });
+    answered += 1;
+    $("answered").textContent = answered;
+    setState("answered");
+    const agree = result[`percent_${result.choice}`];
+    status.textContent =
+      result.total === 1
+        ? "You're the first to answer this one."
+        : `${agree}% of ${result.total} players chose this, including you.`;
+    next.focus({ preventScroll: true });
+    next.scrollIntoView({ block: "nearest" });
+  }
+
+  function updatePicker() {
+    const count = selectedSlugs().length;
+    const chosen = boxes.find((b) => b.checked);
+    $("clear").hidden = count === 0;
+    $("hint").textContent = count
+      ? `Questions come from the ${count === 1 ? "category" : `${count} categories`} you picked.`
+      : "None picked, so questions come from all of them.";
+    $("picker-summary").textContent =
+      count === 0 ? "Any"
+      : count === 1 ? chosen.closest("label").querySelector(".category-name").textContent
+      : `${count} picked`;
+  }
+
+  function selectionChanged() {
+    updatePicker();
+    const search = query();
+    history.replaceState(null, "", search ? `?${search}` : location.pathname);
+    // Once a choice is made, the new selection applies from the next question.
+    if (state === "voting" || state === "answered") return;
+    const slugs = selectedSlugs();
+    const stillFits =
+      state === "asking" && (!slugs.length || slugs.includes(question.category.slug));
+    if (!stillFits) loadQuestion();
+  }
+
+  boxes.forEach((box) => box.addEventListener("change", selectionChanged));
+  $("clear").addEventListener("click", () => {
+    boxes.forEach((box) => { box.checked = false; });
+    selectionChanged();
+    boxes[0].focus();
+  });
+  options.forEach((option) =>
+    option.addEventListener("click", () => choose(option.dataset.choice)));
+  next.addEventListener("click", loadQuestion);
+
+  $("picker-toggle").addEventListener("click", (event) => {
+    const button = event.currentTarget;
+    button.setAttribute("aria-expanded", button.getAttribute("aria-expanded") !== "true");
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key === "ArrowLeft") choose("a");
+    else if (event.key === "ArrowRight") choose("b");
+    else if (event.key.toLowerCase() === "n" && !next.disabled) loadQuestion();
+  });
+
+  updatePicker();
+  loadQuestion();
+})();
