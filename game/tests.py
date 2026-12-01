@@ -83,6 +83,7 @@ class GameTests(TestCase):
             {
                 "choice": "b",
                 "answered": 1,
+                "session": 1,
                 "total": 3,
                 "percent_a": 67,
                 "percent_b": 33,
@@ -134,6 +135,7 @@ class GameTests(TestCase):
             {
                 "choice": "b",
                 "answered": 1,
+                "session": 1,
                 "total": 1,
                 "percent_a": 0,
                 "percent_b": 100,

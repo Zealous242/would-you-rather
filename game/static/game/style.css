@@ -521,6 +521,15 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--navy); }
 .answered + .controls .next { background: var(--cobalt); color: var(--white); }
 .answered + .controls .next:hover { background: var(--navy); border-color: var(--navy); }
 
+.session { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-top: 18px; color: var(--slate); }
+.session p { margin: 0; }
+.session strong { color: var(--navy); font-variant-numeric: tabular-nums; }
+.session-actions { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.session .link { padding: 6px 0; border: 0; background: none; color: var(--cobalt); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.session .link.danger { color: #b3172f; }
+.history .session { margin: 0 0 24px; }
+.moderate .session a.button.danger { min-height: 48px; border-color: #b3172f; background: #b3172f; color: var(--white); }
+.moderate .session a.button.danger:hover { border-color: #8a0f22; background: #8a0f22; }
 .keys { margin: 16px 0 0; color: var(--slate); font-size: .88rem; }
 kbd {
   padding: 1px 7px;

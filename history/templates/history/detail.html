@@ -14,6 +14,16 @@
     {% if session.pk == current_pk %}<span class="badge">Current</span>{% endif %}
   </p>
 
+  {% if session.pk == current_pk %}
+  <div class="session">
+    <form method="post" action="{% url 'history:new' %}">
+      {% csrf_token %}
+      <button class="button outline" type="submit">Start a new session</button>
+    </form>
+    <a class="button danger" href="{% url 'history:reset' %}?next={% url 'history:list' %}">Reset session</a>
+  </div>
+  {% endif %}
+
   {% if session.answer_count > 1 %}{% include "history/_sort.html" %}{% endif %}
   <ol class="answers">
     {% for answer in answers %}

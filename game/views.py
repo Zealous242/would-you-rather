@@ -7,14 +7,10 @@ from django.shortcuts import get_object_or_404, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
-from history.record import record_answer
+from history.record import record_answer, session_count
 
 from .models import Category, Question, Vote
-from .players import player
-
-SEEN_KEY = "seen_questions"
-# The question on the player's screen: {"id": ..., "answered": ...}
-CURRENT_KEY = "current_question"
+from .players import CURRENT_KEY, SEEN_KEY, player
 
 
 def answered_count(request):
@@ -26,6 +22,7 @@ def vote_result(request, question, choice):
     return {
         "choice": choice,
         "answered": answered_count(request),
+        "session": session_count(request),
         **question.results(),
     }
 
@@ -43,6 +40,7 @@ def index(request):
             "categories": categories,
             "selected": set(request.GET.getlist("category")),
             "answered": answered_count(request),
+            "session_count": session_count(request),
         },
     )
 

@@ -45,7 +45,8 @@ There is no email address on accounts, so a forgotten password has to be reset
 with `manage.py changepassword <username>` or in `/admin/`.
 
 Under **History**, players see their past sessions and what they answered in
-each. A session ends when they log out or stop playing for 30 minutes.
+each. A session ends when they log out, stop playing for 30 minutes or start a
+new one. Resetting a session removes its answers and votes.
 
 Players can change their username and password under **Account settings**, in
 the menu behind their icon in the navbar.
@@ -55,7 +56,7 @@ After updating the code, run `manage.py migrate` to update the database.
 ## Moderators
 
 Everyone who registers is a normal player. Moderators can also add, edit, hide
-and delete questions, and add, edit and delete categories (several at once), at `/moderate/`. They
+and delete questions, and add, edit and delete categories, at `/moderate/`. They
 can't open `/admin/`. Deleting a category deletes its questions and their
 votes. To make a registered player a moderator, or undo it:
 
@@ -92,7 +93,7 @@ Remove them before making the site public.
 ## Add or change questions
 
 - On the site: moderators use the **Moderate** link, at `/moderate/`. They can
-  add up to 20 questions at a time, and delete several at once.
+  add up to 20 questions at a time, and delete several questions or categories at once.
 - In Django's admin: run `manage.py createsuperuser`, then go to `/admin/`.
 - In the file: add to `game/data/questions.json` and re-run
   `manage.py load_questions --add-missing`. This also brings back bundled

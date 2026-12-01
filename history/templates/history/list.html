@@ -13,6 +13,8 @@
   <p class="lead">You're playing as a guest, so this is kept for about two weeks after you last play. <a href="{% url 'accounts:register' %}?next={{ request.path|urlencode:'' }}">Register</a> to keep it.</p>
   {% endif %}
 
+  {% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+
   {% if sessions %}
   {% if paginator.count > 1 %}
   {% include "history/_sort.html" %}

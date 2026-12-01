@@ -116,6 +116,8 @@
       option.classList.toggle("chosen", option.dataset.choice === result.choice);
     });
     $("answered").textContent = result.answered;
+    $("session-count").textContent = result.session;
+    $("session-actions").hidden = result.session === 0;
     setState("answered");
     const agree = result[`percent_${result.choice}`];
     status.textContent =
@@ -137,15 +139,16 @@
       : `${count} picked`;
   }
 
-  // Keep the chosen categories when logging in, registering or logging out.
+  // Keep the chosen categories when logging in or out, or changing session.
   function updateAccountLinks() {
     const search = query();
     const back = location.pathname + (search ? `?${search}` : "");
     document.querySelectorAll("a[data-keep-page]").forEach((link) => {
       link.search = new URLSearchParams({ next: back });
     });
-    const logout = document.querySelector(".logout [name=next]");
-    if (logout) logout.value = back;
+    document.querySelectorAll(".logout [name=next], .session [name=next]").forEach((input) => {
+      input.value = back;
+    });
   }
 
   function selectionChanged() {
@@ -181,6 +184,7 @@
   document.addEventListener("keydown", (event) => {
     if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.target.closest?.(".navbar")) return; // using the account menu
+    if (document.querySelector("dialog[open]")) return; // confirming a reset
     if (event.key === "ArrowLeft") choose("a");
     else if (event.key === "ArrowRight") choose("b");
     else if (event.key.toLowerCase() === "n" && !next.disabled) loadQuestion();

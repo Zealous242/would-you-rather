@@ -1,6 +1,8 @@
+from django.db import transaction
 from django.utils import timezone
 
-from game.players import player
+from game.models import Vote
+from game.players import CURRENT_KEY, SEEN_KEY, player
 
 from .models import SESSION_GAP, Answer, PlaySession
 
@@ -39,3 +41,48 @@ def record_answer(request, question, choice):
         unique_fields=["play_session", "question"],
         update_fields=["category_name", "option_a", "option_b", "choice", "answered_at"],
     )
+
+
+def session_count(request):
+    """How many questions have been answered in the current session."""
+    return Answer.objects.filter(play_session__in=current_session(request)).count()
+
+
+def start_new_session(request):
+    """End the current session, which stays in the player's history.
+
+    The next answer starts another, with questions picked afresh.
+    """
+    for key in (PLAY_SESSION_KEY, SEEN_KEY, CURRENT_KEY):
+        request.session.pop(key, None)
+
+
+@transaction.atomic
+def reset_session(request):
+    """Take back every answer in the current session, if there is one.
+
+    Votes go back to the player's latest answer in another session, or go
+    altogether if there isn't one.
+    """
+    session = current_session(request).first()
+    if session is None:
+        return False
+    questions = list(
+        session.answers.exclude(question=None).values_list("question_id", flat=True)
+    )
+    owner = {f"play_session__{key}": value for key, value in player(request).items()}
+    others = (
+        Answer.objects.filter(question__in=questions, **owner)
+        .exclude(play_session=session)
+        .order_by("answered_at", "pk")
+    )
+    # Later answers replace earlier ones.
+    latest = dict(others.values_list("question_id", "choice"))
+    votes = Vote.objects.filter(question__in=questions, **player(request))
+    votes.exclude(question__in=latest).delete()
+    for choice in Vote.Choice.values:
+        ids = [pk for pk, latest_choice in latest.items() if latest_choice == choice]
+        votes.filter(question__in=ids).update(choice=choice)
+    session.delete()
+    start_new_session(request)
+    return True

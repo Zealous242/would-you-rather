@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block title %}Moderate categories | Would You Rather{% endblock %}
-{% block scripts %}<script src="{% static 'moderation/modal.js' %}" defer></script>
+{% block scripts %}<script src="{% static 'game/modal.js' %}" defer></script>
   <script src="{% static 'moderation/rows.js' %}" defer></script>
   <script src="{% static 'moderation/select.js' %}" defer></script>
   <script src="{% static 'history/time.js' %}" defer></script>{% endblock %}
@@ -76,5 +76,5 @@
   </ul>
 </main>
 
-{% include "moderation/_change_dialog.html" %}
+{% include "game/_change_dialog.html" %}
 {% endblock %}

@@ -1,13 +1,16 @@
+from django.contrib import messages
+from django.contrib.auth.views import RedirectURLMixin
 from django.db.models import Case, Count, DurationField, ExpressionWrapper, F, When
 from django.db.models.functions import Lower
+from django.http import HttpResponseRedirect
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
-from django.views.generic import DetailView, ListView
+from django.views.generic import DetailView, ListView, TemplateView, View
 
 from game.players import player
 
 from .models import PlaySession
-from .record import current_session
+from .record import current_session, reset_session, session_count, start_new_session
 
 
 NEWEST = ["-started_at", "-pk"]
@@ -84,4 +87,41 @@ class SessionDetail(OwnSessions, DetailView):
             answers=self.object.answers.order_by(*fields),
             sorts=menu(ANSWER_SORTS),
             **kwargs,
+        )
+
+
+class NewSession(RedirectURLMixin, View):
+    next_page = "game:index"
+
+    def post(self, request):
+        start_new_session(request)
+        messages.success(request, "New session started.")
+        return HttpResponseRedirect(self.get_success_url())
+
+
+@method_decorator(never_cache, name="dispatch")
+class ResetSession(RedirectURLMixin, TemplateView):
+    """Reset the current session, after confirming."""
+
+    template_name = "history/reset.html"
+    next_page = "game:index"
+
+    def nothing_to_reset(self):
+        messages.error(self.request, "There's no session to reset.")
+        return HttpResponseRedirect(self.get_success_url())
+
+    def get(self, request, *args, **kwargs):
+        if not current_session(request).exists():
+            return self.nothing_to_reset()
+        return super().get(request, *args, **kwargs)
+
+    def post(self, request):
+        if not reset_session(request):
+            return self.nothing_to_reset()
+        messages.success(request, "Session reset.")
+        return HttpResponseRedirect(self.get_success_url())
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            count=session_count(self.request), next=self.get_redirect_url(), **kwargs
         )

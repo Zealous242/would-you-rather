@@ -1,4 +1,4 @@
-// Opens the add, edit and delete forms in modals. Without JavaScript, the same
+// Opens forms from other pages in modals. Without JavaScript, the same
 // links go to separate pages.
 (() => {
   if (!window.HTMLDialogElement) return;

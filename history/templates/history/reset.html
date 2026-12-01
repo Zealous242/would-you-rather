@@ -1,0 +1,16 @@
+{% extends "game/base.html" %}
+
+{% block title %}Reset session | Would You Rather{% endblock %}
+
+{% block content %}
+<main class="auth">
+  <h1>Reset this session?</h1>
+  <p class="lead"><strong>Your {{ count }} answer{{ count|pluralize }} in this session will be removed</strong>, from your history and from the results other players see. Anything you'd also answered in another session goes back to that answer. This can't be undone.</p>
+  <form method="post">
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <button class="submit danger" type="submit">Reset session</button>
+  </form>
+  <p class="switch"><a href="{% if next %}{{ next }}{% else %}{% url 'game:index' %}{% endif %}">Cancel</a></p>
+</main>
+{% endblock %}

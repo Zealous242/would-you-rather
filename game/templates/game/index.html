@@ -1,7 +1,8 @@
 {% extends "game/base.html" %}
 {% load static %}
 
-{% block scripts %}<script src="{% static 'game/game.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% static 'game/game.js' %}" defer></script>
+  <script src="{% static 'game/modal.js' %}" defer></script>{% endblock %}
 
 {% block content %}
   <main class="layout" id="game"
@@ -39,6 +40,7 @@
     </section>
 
     <section class="play" aria-label="Question">
+      {% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
       <div class="play-head">
         <p class="current" id="current-category">&nbsp;</p>
         <p class="tally"><a href="{% url 'history:list' %}"><strong id="answered">{{ answered }}</strong> answered</a></p>
@@ -61,8 +63,20 @@
         <p class="status" id="status" role="status"></p>
         <button type="button" class="next" id="next" disabled>Skip</button>
       </div>
+      <div class="session">
+        <p>This session: <strong id="session-count">{{ session_count }}</strong> answered</p>
+        <div class="session-actions" id="session-actions"{% if not session_count %} hidden{% endif %}>
+          <form method="post" action="{% url 'history:new' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{% url 'game:index' %}">
+            <button class="link" type="submit">Start a new session</button>
+          </form>
+          <a class="link danger" data-keep-page data-modal="change-dialog" href="{% url 'history:reset' %}">Reset session</a>
+        </div>
+      </div>
       <p class="keys">Keyboard: <kbd>&larr;</kbd> and <kbd>&rarr;</kbd> to choose, <kbd>N</kbd> for the next question</p>
       <noscript><p>This game needs JavaScript. Turn it on and reload the page.</p></noscript>
     </section>
   </main>
+{% include "game/_change_dialog.html" %}
 {% endblock %}
