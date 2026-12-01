@@ -6,7 +6,7 @@
 <main class="auth">
   <h1>Delete this category?</h1>
   <p class="pair">{{ object.name }}</p>
-  <p class="lead">{% if question_count %}<strong>Its {{ question_count }} question{{ question_count|pluralize }}{% if vote_count %} and {{ vote_count }} vote{{ vote_count|pluralize }}{% endif %} will be deleted too.</strong> To keep any of them, <a href="{% url 'moderation:list' %}?category={{ object.slug }}">move them to another category</a> first. {% else %}It has no questions. {% endif %}This can't be undone.</p>
+  <p class="lead">{% if question_count %}<strong>Its {{ question_count }} question{{ question_count|pluralize }}{% if vote_count %} and {{ vote_count }} vote{{ vote_count|pluralize }}{% endif %} will be deleted too.</strong> To keep any of them, <a href="{% url 'moderation:category' object.pk %}">move them to another category</a> first. {% else %}It has no questions. {% endif %}This can't be undone.</p>
   <form method="post">
     {% csrf_token %}
     <button class="submit danger" type="submit">Delete category{% if question_count %} and {{ question_count }} question{{ question_count|pluralize }}{% endif %}</button>

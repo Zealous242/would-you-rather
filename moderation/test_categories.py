@@ -7,6 +7,7 @@ from django.core.management import call_command
 from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.html import escape
 
 from game.models import Category, Question, Vote
 
@@ -341,3 +342,129 @@ class CategorySortingTests(TestCase):
         created_at = category.created_at
         category.refresh_from_db()
         self.assertEqual(category.created_at, created_at)
+
+
+class CategoryPageTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("load_questions", stdout=StringIO())
+        cls.player = User.objects.create_user("player")
+        cls.moderator = User.objects.create_user("mod")
+        call_command("moderator", "mod", stdout=StringIO())
+        cls.category = Category.objects.get(slug="food-drink")
+        cls.url = reverse("moderation:category", args=[cls.category.pk])
+        cls.question = cls.category.questions.order_by("pk").first()
+
+    def setUp(self):
+        self.client.force_login(self.moderator)
+
+    def data(self, **changes):
+        return {
+            "category": self.category.pk,
+            "option_a": "Eat soup in summer",
+            "option_b": "Eat ice cream in winter",
+            "is_active": "on",
+            "next": self.url,
+            **changes,
+        }
+
+    def test_only_moderators_get_in(self):
+        self.assertRedirects(
+            Client().get(self.url),
+            f"{reverse('accounts:login')}?next={self.url}",
+            fetch_redirect_response=False,
+        )
+        self.client.force_login(self.player)
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+
+    def test_each_category_links_to_its_own_page(self):
+        page = self.client.get(LIST)
+        for category in Category.objects.all():
+            url = reverse("moderation:category", args=[category.pk])
+            self.assertContains(page, f'<a href="{url}">', count=1)
+            questions = self.client.get(url).context["page_obj"]
+            self.assertEqual(len(questions), 20)
+            self.assertEqual({q.category for q in questions}, {category})
+
+    def test_page_is_about_the_category(self):
+        page = self.client.get(self.url)
+        self.assertContains(page, "<h1>Food &amp; Drink</h1>")
+        self.assertContains(page, escape(self.category.description))
+        self.assertContains(page, "All categories</a>")
+        # There's no category menu to filter by, only the one in the add form.
+        self.assertNotContains(page, 'id="filter-category"')
+        self.assertNotContains(page, "Category, A to Z")
+        self.assertContains(
+            page, f'<option value="{self.category.pk}" selected>Food &amp; Drink</option>'
+        )
+
+    def test_the_address_cannot_switch_category(self):
+        page = self.client.get(self.url, {"category": "kids-family"})
+        self.assertEqual({q.category for q in page.context["page_obj"]}, {self.category})
+
+    def test_questions_tab_is_unchanged(self):
+        page = self.client.get(reverse("moderation:list"), {"category": "food-drink"})
+        self.assertContains(page, "<h1>Moderate questions</h1>")
+        self.assertContains(page, 'id="filter-category"')
+        self.assertNotContains(page, "All categories</a>")
+
+    def test_add_returns_to_the_page(self):
+        page = self.client.post(ADD_QUESTION, self.data(), follow=True)
+        self.assertRedirects(page, self.url)
+        self.assertContains(page, "Question added.")
+        self.assertContains(page, "21 questions")
+
+    def test_edit_returns_to_the_page(self):
+        url = reverse("moderation:edit", args=[self.question.pk])
+        self.assertContains(self.client.get(self.url), f'href="{url}?next=')
+        page = self.client.post(url, self.data(), follow=True)
+        self.assertRedirects(page, self.url)
+        self.assertContains(page, "Eat soup in summer")
+
+    def test_delete_returns_to_the_page(self):
+        url = reverse("moderation:delete", args=[self.question.pk])
+        self.assertContains(self.client.get(self.url), f'href="{url}?next=')
+        page = self.client.post(url, {"next": self.url}, follow=True)
+        self.assertRedirects(page, self.url)
+        self.assertContains(page, "19 questions")
+
+    def test_moving_a_question_takes_it_off_the_page(self):
+        other = Category.objects.get(slug="kids-family")
+        url = reverse("moderation:edit", args=[self.question.pk])
+        page = self.client.post(url, self.data(category=other.pk), follow=True)
+        self.assertContains(page, "19 questions")
+        self.assertEqual(other.questions.count(), 21)
+
+    def test_search_sort_and_status_work(self):
+        Question.objects.filter(pk=self.question.pk).update(is_active=False)
+
+        def found(**params):
+            return [q.pk for q in self.client.get(self.url, params).context["page_obj"]]
+
+        self.assertEqual(found(status="hidden"), [self.question.pk])
+        self.assertEqual(len(found(q="chocolate")), 2)
+        first, last = found(sort="created"), found(sort="-created")
+        self.assertEqual(first, last[::-1])
+        page = self.client.get(self.url, {"sort": "name"})
+        self.assertContains(page, f'<a href="{self.url}">Clear sorting and filters')
+
+    def test_empty_category(self):
+        category = Category.objects.create(name="New", slug="new")
+        url = reverse("moderation:category", args=[category.pk])
+        self.assertContains(self.client.get(url), "This category has no questions yet.")
+        self.assertContains(
+            self.client.get(url, {"q": "cat"}), "No questions match."
+        )
+
+    def test_missing_category_is_not_found(self):
+        self.category.delete()
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+
+    def test_pages_stay_in_the_category(self):
+        for i in range(10):
+            Question.objects.create(
+                category=self.category, option_a=f"extra {i}", option_b="b"
+            )
+        self.assertContains(self.client.get(self.url), "Page 1 of 2")
+        page = self.client.get(self.url, {"page": 2})
+        self.assertEqual(len(page.context["page_obj"]), 5)

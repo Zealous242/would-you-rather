@@ -1,28 +1,33 @@
 {% extends "game/base.html" %}
 {% load static %}
 
-{% block title %}Moderate questions | Would You Rather{% endblock %}
+{% block title %}{% if category %}{{ category.name }} questions{% else %}Moderate questions{% endif %} | Would You Rather{% endblock %}
 
 {% block scripts %}<script src="{% static 'moderation/modal.js' %}" defer></script>
   <script src="{% static 'history/time.js' %}" defer></script>{% endblock %}
 
 {% block content %}
 <main class="moderate">
-  {% include "moderation/_tabs.html" with tab="questions" %}
+  {% if category %}{% include "moderation/_tabs.html" with tab="categories" %}{% else %}{% include "moderation/_tabs.html" with tab="questions" %}{% endif %}
+  {% if category %}<p><a href="{% url 'moderation:categories' %}">All categories</a></p>{% endif %}
   <div class="moderate-head">
-    <h1>Moderate questions</h1>
-    {% if add_form %}<a class="button" data-modal="add-dialog" href="{% url 'moderation:add' %}?next={{ request.get_full_path|urlencode:'' }}">Add question</a>{% endif %}
+    <div>
+      <h1>{% if category %}{{ category.name }}{% else %}Moderate questions{% endif %}</h1>
+      {% if category.description %}<p class="meta">{{ category.description }}</p>{% endif %}
+    </div>
+    {% if add_form %}<a class="button" data-modal="add-dialog" href="{% url 'moderation:add' %}?{% if category %}category={{ category.slug }}&amp;{% endif %}next={{ request.get_full_path|urlencode:'' }}">Add question</a>{% endif %}
   </div>
 
   {% if messages %}
   <div role="status">{% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}</div>
   {% endif %}
 
-  <form class="filters wide" method="get" role="search">
+  <form class="filters{% if not category %} wide{% endif %}" method="get" role="search">
     <div class="field">
       <label for="filter-q">Search</label>
       <input type="search" id="filter-q" name="q" value="{{ request.GET.q }}">
     </div>
+    {% if not category %}
     <div class="field">
       <label for="filter-category">Category</label>
       <select id="filter-category" name="category">
@@ -32,6 +37,7 @@
         {% endfor %}
       </select>
     </div>
+    {% endif %}
     <div class="field">
       <label for="filter-sort">Sort by</label>
       <select id="filter-sort" name="sort">
@@ -52,14 +58,14 @@
     <button class="button outline" type="submit">Apply</button>
   </form>
 
-  <p class="count">{{ paginator.count }} question{{ paginator.count|pluralize }}{% if request.GET.q or request.GET.category or request.GET.status or request.GET.sort %}. <a href="{% url 'moderation:list' %}">Clear sorting and filters</a>{% endif %}</p>
+  <p class="count">{{ paginator.count }} question{{ paginator.count|pluralize }}{% if request.GET.q or request.GET.status or request.GET.sort or request.GET.category and not category %}. <a href="{{ request.path }}">Clear sorting and filters</a>{% endif %}</p>
 
   <ul class="questions">
     {% for question in page_obj %}
     <li{% if not question.is_active %} class="is-hidden"{% endif %}>
       <div class="question">
         <p class="pair"><span class="prompt">Would you rather<span>&hellip;</span></span> {{ question.option_a }} <em>or</em> {{ question.option_b }}</p>
-        <p class="meta">{{ question.category.name }} &middot; {{ question.vote_count }} vote{{ question.vote_count|pluralize }}{% if question.vote_count %} ({{ question.percent_a }}% to {{ question.percent_b }}%){% endif %}{% if question.created_at %} &middot; Added <time datetime="{{ question.created_at|date:'c' }}" data-show="day">{{ question.created_at|date:'j M Y' }}</time>{% endif %}{% if not question.is_active %} &middot; <strong>Hidden</strong>{% endif %}</p>
+        <p class="meta">{% if not category %}{{ question.category.name }} &middot; {% endif %}{{ question.vote_count }} vote{{ question.vote_count|pluralize }}{% if question.vote_count %} ({{ question.percent_a }}% to {{ question.percent_b }}%){% endif %}{% if question.created_at %} &middot; Added <time datetime="{{ question.created_at|date:'c' }}" data-show="day">{{ question.created_at|date:'j M Y' }}</time>{% endif %}{% if not question.is_active %} &middot; <strong>Hidden</strong>{% endif %}</p>
       </div>
       <div class="actions">
         <a data-modal="change-dialog" href="{% url 'moderation:edit' question.pk %}?next={{ request.get_full_path|urlencode:'' }}" aria-label="Edit: {{ question }}">Edit</a>
@@ -67,7 +73,7 @@
       </div>
     </li>
     {% empty %}
-    <li>No questions match. Try a different search, or clear the filters.</li>
+    <li>{% if category and not request.GET.q and not request.GET.status %}This category has no questions yet.{% else %}No questions match. Try a different search, or clear the filters.{% endif %}</li>
     {% endfor %}
   </ul>
 

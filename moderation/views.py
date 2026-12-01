@@ -2,6 +2,7 @@ from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.contrib.auth.views import RedirectURLMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import Count, Q
+from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
@@ -49,6 +50,7 @@ class QuestionList(ModeratorView, ListView):
     permission_required = "game.view_question"
     template_name = "moderation/list.html"
     paginate_by = 25
+    category = None  # set when the page is for a single category
 
     def get_queryset(self):
         return find_questions(self.request.GET)
@@ -66,20 +68,37 @@ class QuestionList(ModeratorView, ListView):
 
     def get_context_data(self, **kwargs):
         categories = list(Category.objects.all())
+        slug = self.request.GET.get("category")
+        viewed = self.category or next((c for c in categories if c.slug == slug), None)
         context = super().get_context_data(
             categories=categories,
-            sorts=menu(QUESTION_SORTS),
+            category=self.category,
+            sorts=[
+                choice
+                for choice in menu(QUESTION_SORTS)
+                if not (self.category and choice[0] == "category")
+            ],
             statuses=menu(QUESTION_STATUSES),
             **kwargs,
         )
         if self.request.user.has_perm("game.add_question"):
             # Start the add form on the category being viewed.
-            slug = self.request.GET.get("category")
-            viewed = next((c for c in categories if c.slug == slug), None)
             context["add_form"] = QuestionForm(
                 initial={"category": viewed}, auto_id=ADD_AUTO_ID
             )
         return context
+
+
+class CategoryQuestions(QuestionList):
+    """One category's questions, with the same tools as the full list."""
+
+    permission_required = ["game.view_category", "game.view_question"]
+
+    def get_queryset(self):
+        self.category = get_object_or_404(Category, pk=self.kwargs["pk"])
+        return find_questions(
+            {**self.request.GET.dict(), "category": self.category.slug}
+        )
 
 
 class QuestionAdd(QuestionChange, CreateView):
