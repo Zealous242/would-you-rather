@@ -342,3 +342,16 @@ class NavbarAndSettingsTests(TestCase):
         )
         navbar = page.content.decode().split("</header>")[0]
         self.assertIn(f'href="{login}?next=%2F%3Fcategory%3Dfood-drink"', navbar)
+
+    def test_login_page_keeps_register_in_the_navbar(self):
+        register = reverse("accounts:register")
+        page = Client().get(reverse("accounts:login"))
+        navbar = page.content.decode().split("</header>")[0]
+        self.assertInHTML(f'<a class="primary" href="{register}">Register</a>', navbar)
+        self.assertNotIn(">Log in</a>", navbar)
+        # It keeps the page to return to after registering.
+        page = Client().get(
+            reverse("accounts:login"), {"next": "/?category=food-drink"}
+        )
+        navbar = page.content.decode().split("</header>")[0]
+        self.assertIn(f'href="{register}?next=%2F%3Fcategory%3Dfood-drink"', navbar)
