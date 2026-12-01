@@ -1,0 +1,29 @@
+{% extends "game/base.html" %}
+{% load static %}
+
+{% block title %}Session | Would You Rather{% endblock %}
+{% block scripts %}<script src="{% static 'history/time.js' %}" defer></script>{% endblock %}
+
+{% block content %}
+<main class="moderate history">
+  <p><a href="{% url 'history:list' %}">All sessions</a></p>
+  <h1><time datetime="{{ session.started_at|date:'c' }}" data-show="date">{{ session.started_at|date:"j F Y" }}</time></h1>
+  <p class="lead">
+    <time datetime="{{ session.started_at|date:'c' }}" data-show="time">{{ session.started_at|date:"H:i" }} UTC</time> to <time datetime="{{ session.last_answered_at|date:'c' }}" data-show="time">{{ session.last_answered_at|date:"H:i" }} UTC</time>.
+    You answered <strong>{{ session.answer_count }} question{{ session.answer_count|pluralize }}</strong>.
+    {% if session.pk == current_pk %}<span class="badge">Current</span>{% endif %}
+  </p>
+
+  <ol class="answers">
+    {% for answer in session.answers.all %}
+    <li>
+      <p class="meta">{{ answer.category_name }} &middot; <time datetime="{{ answer.answered_at|date:'c' }}" data-show="time">{{ answer.answered_at|date:"H:i" }} UTC</time>{% if not answer.question_id %} &middot; No longer in the game{% endif %}</p>
+      <div class="choices">
+        <div class="choice{% if answer.choice == 'a' %} picked{% endif %}">{% if answer.choice == "a" %}<span>Your pick</span>{% endif %}{{ answer.option_a }}</div>
+        <div class="choice{% if answer.choice == 'b' %} picked{% endif %}">{% if answer.choice == "b" %}<span>Your pick</span>{% endif %}{{ answer.option_b }}</div>
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+</main>
+{% endblock %}

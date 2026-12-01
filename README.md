@@ -44,6 +44,9 @@ across devices, and answers given as a guest move to the account on login.
 There is no email address on accounts, so a forgotten password has to be reset
 with `manage.py changepassword <username>` or in `/admin/`.
 
+Under **History**, players see their past sessions and what they answered in
+each. A session ends when they log out or stop playing for 30 minutes.
+
 Players can change their username and password under **Account settings**, in
 the menu behind their icon in the navbar.
 

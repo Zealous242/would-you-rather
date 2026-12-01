@@ -1,0 +1,43 @@
+{% extends "game/base.html" %}
+{% load static %}
+
+{% block title %}Your history | Would You Rather{% endblock %}
+{% block scripts %}<script src="{% static 'history/time.js' %}" defer></script>{% endblock %}
+
+{% block content %}
+<main class="moderate history">
+  <h1>Your history</h1>
+  {% if user.is_authenticated %}
+  <p class="lead">Each session ends when you log out or stop playing for 30 minutes.</p>
+  {% else %}
+  <p class="lead">You're playing as a guest, so this is kept for about two weeks after you last play. <a href="{% url 'accounts:register' %}?next={{ request.path|urlencode:'' }}">Register</a> to keep it.</p>
+  {% endif %}
+
+  {% if sessions %}
+  <ul class="sessions">
+    {% for session in sessions %}
+    <li>
+      <a href="{% url 'history:detail' session.pk %}">
+        <span>
+          <span class="when"><time datetime="{{ session.started_at|date:'c' }}" data-show="date">{{ session.started_at|date:"j F Y" }}</time></span>
+          {% if session.pk == current_pk %}<span class="badge">Current</span>{% endif %}
+          <small><time datetime="{{ session.started_at|date:'c' }}" data-show="time">{{ session.started_at|date:"H:i" }} UTC</time> to <time datetime="{{ session.last_answered_at|date:'c' }}" data-show="time">{{ session.last_answered_at|date:"H:i" }} UTC</time></small>
+        </span>
+        <span class="total"><strong>{{ session.answer_count }}</strong> question{{ session.answer_count|pluralize }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>You haven't answered any questions yet. <a href="{% url 'game:index' %}">Play your first one</a>.</p>
+  {% endif %}
+
+  {% if is_paginated %}
+  <nav class="pages" aria-label="Pages">
+    {% if page_obj.has_previous %}<a href="{% querystring page=page_obj.previous_page_number %}">Previous</a>{% endif %}
+    <span>Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="{% querystring page=page_obj.next_page_number %}">Next</a>{% endif %}
+  </nav>
+  {% endif %}
+</main>
+{% endblock %}

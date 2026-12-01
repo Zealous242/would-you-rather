@@ -246,6 +246,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .switch { margin: 24px 0 0; color: var(--slate); }
 .switch + .switch { margin-top: 6px; }
 .tally { margin: 0; color: var(--slate); white-space: nowrap; }
+.tally a { color: inherit; text-underline-offset: 3px; }
 .tally strong { color: var(--navy); font-variant-numeric: tabular-nums; }
 
 .layout {
@@ -257,6 +258,33 @@ html:has(dialog[open]) { overflow: hidden; }
   margin: 0 auto;
   padding: 24px 32px 32px;
 }
+
+/* History */
+.history .lead { margin: 6px 0 24px; color: var(--slate); }
+.sessions { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--mist); }
+.sessions li { border-bottom: 2px solid var(--mist); }
+.moderate .sessions a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 14px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.sessions a:hover { background: var(--mist); }
+.sessions .when { color: var(--cobalt); font-size: 1.1rem; }
+.sessions .total { flex: none; color: var(--slate); font-weight: 400; }
+.sessions .total strong { color: var(--navy); font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.sessions small { display: block; color: var(--slate); font-size: .9rem; font-weight: 400; }
+.badge { margin-left: 8px; padding: 2px 10px; border-radius: 99px; background: var(--azure); color: var(--white); font-size: .8rem; font-weight: 700; white-space: nowrap; }
+.answers { margin: 0; padding: 0; list-style: none; }
+.answers li { padding: 16px 0; border-top: 2px solid var(--mist); }
+.answers .meta { margin: 0 0 8px; }
+.answers .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
+.choice { padding: 12px 16px; border-radius: 12px; background: var(--mist); color: var(--slate); overflow-wrap: anywhere; }
+.choice.picked { background: var(--cobalt); color: var(--white); font-weight: 600; }
+.choice.picked span { display: block; margin-bottom: 2px; font-size: .8rem; font-weight: 700; color: var(--mist); }
 
 /* Category picker */
 .picker-toggle { display: none; }
@@ -439,6 +467,7 @@ kbd {
   .filters { grid-template-columns: 1fr 1fr; }
   .filters .field:first-child { grid-column: 1 / -1; }
   .filters .button { grid-column: 1 / -1; }
+  .answers .choices { grid-template-columns: 1fr; }
   .questions li { align-items: flex-start; flex-direction: column; gap: 4px; }
   .actions { margin-left: -8px; }
   .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 16px 16px 20px; }

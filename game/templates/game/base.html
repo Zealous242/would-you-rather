@@ -18,6 +18,7 @@
       {% with section=request.resolver_match.namespace %}
       <div class="nav-links">
         <a href="{% url 'game:index' %}"{% if section == "game" %} aria-current="page"{% endif %}>Play</a>
+        <a href="{% url 'history:list' %}"{% if section == "history" %} aria-current="page"{% endif %}>History</a>
         {% if perms.game.view_question %}<a href="{% url 'moderation:list' %}"{% if section == "moderation" %} aria-current="page"{% endif %}>Moderate</a>{% endif %}
       </div>
       {% endwith %}
@@ -32,6 +33,7 @@
             <span>Logged in as</span>
             <strong>{{ user.username }}</strong>
           </p>
+          <a href="{% url 'history:list' %}">Your history</a>
           <a href="{% url 'accounts:settings' %}">Account settings</a>
           {% if perms.game.view_question %}<a href="{% url 'moderation:list' %}">Moderate questions</a>{% endif %}
           <form class="logout" method="post" action="{% url 'accounts:logout' %}">

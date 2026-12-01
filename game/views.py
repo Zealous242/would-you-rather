@@ -1,23 +1,20 @@
 import random
 
+from django.db import transaction
 from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
+from history.record import record_answer
+
 from .models import Category, Question, Vote
+from .players import player
 
 SEEN_KEY = "seen_questions"
 # The question on the player's screen: {"id": ..., "answered": ...}
 CURRENT_KEY = "current_question"
-
-
-def player(request):
-    """The fields identifying this player's votes: an account or a guest session."""
-    if request.user.is_authenticated:
-        return {"user": request.user}
-    return {"user": None, "session_key": request.session.session_key or ""}
 
 
 def answered_count(request):
@@ -124,15 +121,19 @@ def vote(request, pk):
     if choice not in Vote.Choice.values:
         return JsonResponse({"error": "Choice must be 'a' or 'b'."}, status=400)
 
-    question = get_object_or_404(Question, pk=pk, is_active=True)
+    question = get_object_or_404(
+        Question.objects.select_related("category"), pk=pk, is_active=True
+    )
     # Reading the session first discards an expired session's key, so the check
     # below gives that player a new session instead of a blank key.
     request.session.setdefault(SEEN_KEY, [])
     if not request.session.session_key:
         request.session.save()
-    Vote.objects.update_or_create(
-        question=question, **player(request), defaults={"choice": choice}
-    )
+    with transaction.atomic():
+        Vote.objects.update_or_create(
+            question=question, **player(request), defaults={"choice": choice}
+        )
+        record_answer(request, question, choice)
     if request.session.get(CURRENT_KEY, {}).get("id") == question.pk:
         request.session[CURRENT_KEY] = {"id": question.pk, "answered": True}
     return JsonResponse(vote_result(request, question, choice))

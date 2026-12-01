@@ -43,7 +43,7 @@
     <section class="play" aria-label="Question">
       <div class="play-head">
         <p class="current" id="current-category">&nbsp;</p>
-        <p class="tally"><strong id="answered">{{ answered }}</strong> answered</p>
+        <p class="tally"><a href="{% url 'history:list' %}"><strong id="answered">{{ answered }}</strong> answered</a></p>
       </div>
       <div class="options" id="options">
         <button type="button" class="option a" data-choice="a" disabled>

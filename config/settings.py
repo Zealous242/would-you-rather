@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     'game',
     'accounts',
     'moderation',
+    'history',
 ]
 
 MIDDLEWARE = [
