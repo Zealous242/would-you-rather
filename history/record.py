@@ -48,6 +48,13 @@ def session_count(request):
     return Answer.objects.filter(play_session__in=current_session(request)).count()
 
 
+def in_session(request, question):
+    """Whether a question already counts towards the current session."""
+    return Answer.objects.filter(
+        play_session__in=current_session(request), question=question
+    ).exists()
+
+
 def start_new_session(request):
     """End the current session, which stays in the player's history.
 

@@ -12,6 +12,7 @@
   let question = null; // the question on screen
   let state = "loading"; // loading | asking | voting | answered | gone | error
   let loading = null; // AbortController for the request in flight
+  let session = Number($("session-count").textContent); // answered this session
   let resumed = false; // whether the saved question has been restored yet
 
   const selectedSlugs = () => boxes.filter((b) => b.checked).map((b) => b.value);
@@ -79,9 +80,19 @@
     }
   }
 
+  function showSession(count) {
+    session = count;
+    $("session-count").textContent = count;
+    $("session-actions").hidden = count === 0;
+  }
+
   async function choose(choice) {
     if (state !== "asking") return;
     setState("voting");
+    // Count it straight away. The reply has the exact count, and if the vote
+    // isn't saved this goes back to what it was.
+    const before = session;
+    if (!question.in_session) showSession(session + 1);
     status.textContent = "";
     try {
       const response = await fetch(
@@ -94,6 +105,7 @@
       );
       if (response.status === 404) {
         // A moderator removed it while it was on screen.
+        showSession(before);
         setState("gone");
         status.textContent = "This question has been removed. Go to the next one.";
         return;
@@ -103,6 +115,7 @@
       next.focus({ preventScroll: true });
       next.scrollIntoView({ block: "nearest" });
     } catch (error) {
+      showSession(before);
       setState("asking");
       status.textContent = "Your vote didn't go through. Choose again.";
     }
@@ -116,8 +129,7 @@
       option.classList.toggle("chosen", option.dataset.choice === result.choice);
     });
     $("answered").textContent = result.answered;
-    $("session-count").textContent = result.session;
-    $("session-actions").hidden = result.session === 0;
+    showSession(result.session);
     setState("answered");
     const agree = result[`percent_${result.choice}`];
     status.textContent =

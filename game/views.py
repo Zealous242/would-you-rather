@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
-from history.record import record_answer, session_count
+from history.record import in_session, record_answer, session_count
 
 from .models import Category, Question, Vote
 from .players import CURRENT_KEY, SEEN_KEY, player
@@ -45,7 +45,7 @@ def index(request):
     )
 
 
-def question_response(question, restarted=False, result=None):
+def question_response(request, question, restarted=False, result=None):
     return JsonResponse(
         {
             "id": question.pk,
@@ -56,6 +56,7 @@ def question_response(question, restarted=False, result=None):
             "option_a": question.option_a,
             "option_b": question.option_b,
             "restarted": restarted,
+            "in_session": in_session(request, question),
             "result": result,
         }
     )
@@ -85,7 +86,7 @@ def next_question(request):
             if current["answered"]:
                 vote = question.votes.filter(**player(request)).first()
                 result = vote and vote_result(request, question, vote.choice)
-            return question_response(question, result=result)
+            return question_response(request, question, result=result)
 
     pool = set(questions.values_list("pk", flat=True))
     if not pool:
@@ -110,7 +111,7 @@ def next_question(request):
     request.session[SEEN_KEY] = seen + [pk]
     request.session[CURRENT_KEY] = {"id": pk, "answered": False}
 
-    return question_response(questions.get(pk=pk), restarted=restarted)
+    return question_response(request, questions.get(pk=pk), restarted=restarted)
 
 
 @require_POST

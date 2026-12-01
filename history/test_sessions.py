@@ -230,3 +230,13 @@ class SessionControlTests(TestCase):
         page = self.client.get(HOME)
         self.assertContains(page, f'action="{NEW}"', count=1)
         self.assertContains(page, f'href="{RESET}"', count=1)
+
+    def test_questions_say_whether_they_already_count(self):
+        # The page uses this to update the count before the vote is saved.
+        asked = self.client.get(ASK).json()
+        self.assertFalse(asked["in_session"])
+        self.client.post(reverse("game:vote", args=[asked["id"]]), {"choice": "a"})
+        self.assertTrue(self.client.get(ASK, {"resume": 1}).json()["in_session"])
+        self.client.post(NEW)
+        Question.objects.exclude(pk=asked["id"]).update(is_active=False)
+        self.assertFalse(self.client.get(ASK).json()["in_session"])
