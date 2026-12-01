@@ -3,7 +3,8 @@
 
 {% block title %}Moderate questions | Would You Rather{% endblock %}
 
-{% block scripts %}<script src="{% static 'moderation/modal.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% static 'moderation/modal.js' %}" defer></script>
+  <script src="{% static 'history/time.js' %}" defer></script>{% endblock %}
 
 {% block content %}
 <main class="moderate">
@@ -17,7 +18,7 @@
   <div role="status">{% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}</div>
   {% endif %}
 
-  <form class="filters" method="get" role="search">
+  <form class="filters wide" method="get" role="search">
     <div class="field">
       <label for="filter-q">Search</label>
       <input type="search" id="filter-q" name="q" value="{{ request.GET.q }}">
@@ -32,24 +33,33 @@
       </select>
     </div>
     <div class="field">
-      <label for="filter-status">Status</label>
-      <select id="filter-status" name="status">
-        <option value="">Any status</option>
-        <option value="shown"{% if request.GET.status == "shown" %} selected{% endif %}>Shown only</option>
-        <option value="hidden"{% if request.GET.status == "hidden" %} selected{% endif %}>Hidden only</option>
+      <label for="filter-sort">Sort by</label>
+      <select id="filter-sort" name="sort">
+        {% for value, label in sorts %}
+        <option value="{{ value }}"{% if value == request.GET.sort %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
       </select>
     </div>
-    <button class="button outline" type="submit">Filter</button>
+    <div class="field">
+      <label for="filter-status">Show</label>
+      <select id="filter-status" name="status">
+        <option value="">Any status</option>
+        {% for value, label in statuses %}
+        <option value="{{ value }}"{% if value == request.GET.status %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="button outline" type="submit">Apply</button>
   </form>
 
-  <p class="count">{{ paginator.count }} question{{ paginator.count|pluralize }}{% if request.GET.q or request.GET.category or request.GET.status %} found. <a href="{% url 'moderation:list' %}">Clear filters</a>{% endif %}</p>
+  <p class="count">{{ paginator.count }} question{{ paginator.count|pluralize }}{% if request.GET.q or request.GET.category or request.GET.status or request.GET.sort %}. <a href="{% url 'moderation:list' %}">Clear sorting and filters</a>{% endif %}</p>
 
   <ul class="questions">
     {% for question in page_obj %}
     <li{% if not question.is_active %} class="is-hidden"{% endif %}>
       <div class="question">
         <p class="pair">{{ question.option_a }} <em>or</em> {{ question.option_b }}</p>
-        <p class="meta">{{ question.category.name }} &middot; {{ question.vote_count }} vote{{ question.vote_count|pluralize }}{% if not question.is_active %} &middot; <strong>Hidden</strong>{% endif %}</p>
+        <p class="meta">{{ question.category.name }} &middot; {{ question.vote_count }} vote{{ question.vote_count|pluralize }}{% if question.vote_count %} ({{ question.percent_a }}% to {{ question.percent_b }}%){% endif %}{% if question.created_at %} &middot; Added <time datetime="{{ question.created_at|date:'c' }}" data-show="day">{{ question.created_at|date:'j M Y' }}</time>{% endif %}{% if not question.is_active %} &middot; <strong>Hidden</strong>{% endif %}</p>
       </div>
       <div class="actions">
         <a data-modal="change-dialog" href="{% url 'moderation:edit' question.pk %}?next={{ request.get_full_path|urlencode:'' }}" aria-label="Edit: {{ question }}">Edit</a>

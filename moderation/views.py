@@ -7,14 +7,26 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
-from game.models import Category, Question, Vote
+from game.models import Category, Question, Vote, percentages
 
 from .forms import CategoryForm, QuestionForm
-from .sorting import SORTS, STATUSES, find_categories
+from .sorting import (
+    CATEGORY_SORTS,
+    CATEGORY_STATUSES,
+    QUESTION_SORTS,
+    QUESTION_STATUSES,
+    find_categories,
+    find_questions,
+)
 
 # The add form's fields need their own ids, as the list page can hold it and
 # the edit form at the same time.
 ADD_AUTO_ID = "add_%s"
+
+
+def menu(choices):
+    """The values and labels of some sorting or status choices."""
+    return [(value, choice[0]) for value, choice in choices.items()]
 
 
 @method_decorator(never_cache, name="dispatch")
@@ -39,31 +51,27 @@ class QuestionList(ModeratorView, ListView):
     paginate_by = 25
 
     def get_queryset(self):
-        questions = (
-            Question.objects.select_related("category")
-            .annotate(vote_count=Count("votes"))
-            .order_by("category__order", "category__name", "pk")
-        )
-        params = self.request.GET
-        if text := params.get("q", "").strip():
-            questions = questions.filter(
-                Q(option_a__icontains=text) | Q(option_b__icontains=text)
-            )
-        if slug := params.get("category"):
-            questions = questions.filter(category__slug=slug)
-        if params.get("status") in ("shown", "hidden"):
-            questions = questions.filter(is_active=params["status"] == "shown")
-        return questions
+        return find_questions(self.request.GET)
 
     def paginate_queryset(self, queryset, page_size):
         # Show the nearest page if the one asked for has gone, e.g. after a delete.
         paginator = self.get_paginator(queryset, page_size)
         page = paginator.get_page(self.request.GET.get("page"))
+        page.object_list = list(page.object_list)
+        for question in page.object_list:
+            question.percent_a, question.percent_b = percentages(
+                question.votes_a, question.vote_count
+            )
         return paginator, page, page.object_list, page.has_other_pages()
 
     def get_context_data(self, **kwargs):
         categories = list(Category.objects.all())
-        context = super().get_context_data(categories=categories, **kwargs)
+        context = super().get_context_data(
+            categories=categories,
+            sorts=menu(QUESTION_SORTS),
+            statuses=menu(QUESTION_STATUSES),
+            **kwargs,
+        )
         if self.request.user.has_perm("game.add_question"):
             # Start the add form on the category being viewed.
             slug = self.request.GET.get("category")
@@ -116,8 +124,8 @@ class CategoryList(CategoryView, ListView):
 
     def get_context_data(self, **kwargs):
         return super().get_context_data(
-            sorts=[(value, label) for value, (label, _) in SORTS.items()],
-            statuses=[(value, label) for value, (label, _) in STATUSES.items()],
+            sorts=menu(CATEGORY_SORTS),
+            statuses=menu(CATEGORY_STATUSES),
             **kwargs,
         )
 

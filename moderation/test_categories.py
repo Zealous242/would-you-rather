@@ -10,7 +10,7 @@ from django.utils import timezone
 
 from game.models import Category, Question, Vote
 
-from .sorting import SORTS
+from .sorting import CATEGORY_SORTS
 
 User = get_user_model()
 LIST = reverse("moderation:categories")
@@ -282,7 +282,7 @@ class CategorySortingTests(TestCase):
             "-votes": ["banana", "cherry", "Apple", "Date"],
             "votes": ["Apple", "Date", "cherry", "banana"],
         }
-        self.assertEqual(set(expected), set(SORTS))
+        self.assertEqual(set(expected), set(CATEGORY_SORTS))
         for sort, names in expected.items():
             with self.subTest(sort):
                 self.assertEqual(self.names(sort=sort), names)

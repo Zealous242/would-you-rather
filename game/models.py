@@ -3,6 +3,14 @@ from django.db import models
 from django.db.models import Count, Q
 
 
+def percentages(votes_a, total):
+    """Whole-number percentages for each option, which always total 100."""
+    if not total:
+        return 0, 0
+    percent_a = round(votes_a * 100 / total)
+    return percent_a, 100 - percent_a
+
+
 class Category(models.Model):
     name = models.CharField(max_length=80, unique=True)
     slug = models.SlugField(max_length=80, unique=True)
@@ -28,6 +36,8 @@ class Question(models.Model):
     is_active = models.BooleanField(
         default=True, help_text="Untick to hide this question from the game."
     )
+    # Unknown for questions made before this was recorded.
+    created_at = models.DateTimeField(auto_now_add=True, null=True)
 
     class Meta:
         constraints = [
@@ -47,8 +57,7 @@ class Question(models.Model):
             b=Count("pk", filter=Q(choice=Vote.Choice.B)),
         )
         total = counts["a"] + counts["b"]
-        percent_a = round(counts["a"] * 100 / total) if total else 0
-        percent_b = 100 - percent_a if total else 0
+        percent_a, percent_b = percentages(counts["a"], total)
         return {"total": total, "percent_a": percent_a, "percent_b": percent_b}
 
 
