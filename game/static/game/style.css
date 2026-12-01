@@ -233,8 +233,10 @@ html:has(dialog[open]) { overflow: hidden; }
 .button.outline { background: transparent; color: var(--cobalt); }
 .button.outline:hover { background: var(--mist); color: var(--navy); }
 .notice { margin: 0 0 20px; padding: 12px 16px; border-radius: 12px; background: var(--navy); color: var(--white); font-weight: 600; }
-.filters { display: grid; grid-template-columns: 2fr 1.5fr 1fr auto; gap: 14px; align-items: end; }
-.filters.wide { grid-template-columns: 1.5fr 1.5fr 1.5fr 1.1fr auto; }
+.filters { display: grid; grid-template-columns: 1fr 1fr auto; gap: 14px; align-items: end; }
+.filters.wide { grid-template-columns: 1fr 1fr 1fr auto; }
+/* The search has a line to itself, above the menus. */
+.filters .field:first-child { grid-column: 1 / -1; }
 .filters .field { margin: 0; min-width: 0; }
 .count { margin: 20px 0 8px; color: var(--slate); }
 .questions { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--mist); }
@@ -471,7 +473,6 @@ kbd {
   .moderate { padding: 24px 16px 40px; }
   .filters, .filters.wide { grid-template-columns: 1fr 1fr; }
   .filters.wide .field:nth-child(2) { grid-column: 1 / -1; }
-  .filters .field:first-child { grid-column: 1 / -1; }
   .filters .button { grid-column: 1 / -1; }
   .answers .choices { grid-template-columns: 1fr; }
   .questions li { align-items: flex-start; flex-direction: column; gap: 4px; }
