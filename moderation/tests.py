@@ -1,7 +1,7 @@
 from io import StringIO
 
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Group
+from django.contrib.auth.models import Group, Permission
 from django.core.management import CommandError, call_command
 from django.test import Client, TestCase
 from django.urls import reverse
@@ -205,3 +205,27 @@ class ModerationTests(TestCase):
         evil = "https://evil.example/"
         self.assertNotContains(self.client.get(self.edit, {"next": evil}), evil)
         self.assertRedirects(self.client.post(self.delete, {"next": evil}), LIST)
+
+    # The add modal
+
+    def test_list_has_the_add_form_in_a_modal(self):
+        page = self.client.get(LIST, {"category": "food-drink"})
+        self.assertContains(page, '<dialog class="dialog" id="add-dialog"')
+        self.assertContains(page, "csrfmiddlewaretoken")
+        # It starts on the category being viewed, and returns to this list.
+        self.assertContains(
+            page, f'<option value="{self.category.pk}" selected>Food &amp; Drink</option>'
+        )
+        self.assertContains(page, 'value="/moderate/?category=food-drink"')
+
+    def test_modal_needs_permission_to_add(self):
+        viewer = User.objects.create_user("viewer")
+        viewer.user_permissions.add(Permission.objects.get(codename="view_question"))
+        self.client.force_login(viewer)
+        page = self.client.get(LIST)
+        self.assertEqual(page.status_code, 200)
+        self.assertNotContains(page, "add-dialog")
+        self.assertNotContains(page, "add-link")
+
+    def test_add_page_still_works_without_javascript(self):
+        self.assertContains(self.client.get(ADD), "Add a question")

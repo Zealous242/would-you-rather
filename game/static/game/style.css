@@ -118,6 +118,36 @@ button:disabled { cursor: default; }
 .field [type=checkbox] { width: 22px; height: 22px; margin: 0; accent-color: var(--azure); }
 
 /* Moderation */
+html:has(dialog[open]) { overflow: hidden; }
+.dialog {
+  width: min(500px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--ice);
+  color: var(--ink);
+}
+.dialog[open] { display: flex; animation: dialog-in .2s var(--ease); }
+.dialog::backdrop { background: rgb(7 26 69 / .65); }
+.dialog-body { flex: 1; min-width: 0; padding: clamp(20px, 5vw, 32px); overflow-y: auto; }
+.dialog h2 { font: 800 1.6rem/1.15 var(--display); letter-spacing: -.02em; }
+.dialog .lead { margin: 6px 0 20px; color: var(--slate); }
+.dialog-error { margin: 0 0 20px; color: #b3172f; font-weight: 600; }
+.dialog .cancel {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  color: var(--cobalt);
+  font-weight: 700;
+}
+.dialog .cancel:hover { background: var(--mist); }
+.submit:disabled { opacity: .6; }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(12px); } }
 .moderate { max-width: 1000px; margin: 0 auto; padding: 8px 32px 48px; }
 .moderate a { color: var(--cobalt); font-weight: 600; }
 .moderate-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
@@ -384,5 +414,5 @@ kbd {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, .answered .level { transition: none !important; }
+  *, .answered .level { transition: none !important; animation: none !important; }
 }

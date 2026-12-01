@@ -56,7 +56,14 @@ class QuestionList(ModeratorView, ListView):
         return paginator, page, page.object_list, page.has_other_pages()
 
     def get_context_data(self, **kwargs):
-        return super().get_context_data(categories=Category.objects.all(), **kwargs)
+        categories = list(Category.objects.all())
+        context = super().get_context_data(categories=categories, **kwargs)
+        if self.request.user.has_perm("game.add_question"):
+            # Start the add form on the category being viewed.
+            slug = self.request.GET.get("category")
+            viewed = next((c for c in categories if c.slug == slug), None)
+            context["add_form"] = QuestionForm(initial={"category": viewed})
+        return context
 
 
 class QuestionAdd(QuestionChange, CreateView):
