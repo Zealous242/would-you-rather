@@ -228,7 +228,7 @@ class ModerationTests(TestCase):
         self.assertNotContains(page, 'data-modal="add-dialog"')
 
     def test_add_page_still_works_without_javascript(self):
-        self.assertContains(self.client.get(ADD), "Add a question")
+        self.assertContains(self.client.get(ADD), "Add questions")
 
     # The edit and delete modals
 

@@ -176,6 +176,41 @@ button:disabled { cursor: default; }
 .panel h2 { margin-bottom: 4px; }
 .panel p { margin: 0; color: var(--slate); }
 
+/* Adding several questions */
+.rows { counter-reset: question; }
+.row { position: relative; margin: 0 0 16px; padding: 16px 16px 0; border: 2px solid var(--mist); border-radius: 14px; counter-increment: question; }
+.row legend { padding: 0 8px; margin-left: -8px; color: var(--navy); font-weight: 700; }
+.row legend::after { content: " " counter(question); }
+.row:only-child { margin: 0; padding: 0; border: 0; }
+.row:only-child legend, .row:only-child .remove-row { display: none; }
+.remove-row {
+  display: none;
+  position: absolute;
+  top: -8px;
+  right: 10px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #b3172f;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.has-js .row:not(:only-child) .remove-row { display: block; }
+.more {
+  width: 100%;
+  min-height: 46px;
+  margin-bottom: 20px;
+  border: 2px dashed var(--cobalt);
+  border-radius: 14px;
+  background: none;
+  color: var(--cobalt);
+  font-weight: 700;
+}
+.more:hover:enabled { background: var(--mist); }
+.more:disabled { border-color: var(--mist); color: var(--slate); }
+
 /* Moderation */
 html:has(dialog[open]) { overflow: hidden; }
 .dialog {

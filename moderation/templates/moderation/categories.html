@@ -3,6 +3,7 @@
 
 {% block title %}Moderate categories | Would You Rather{% endblock %}
 {% block scripts %}<script src="{% static 'moderation/modal.js' %}" defer></script>
+  <script src="{% static 'moderation/rows.js' %}" defer></script>
   <script src="{% static 'history/time.js' %}" defer></script>{% endblock %}
 
 {% block content %}
@@ -54,7 +55,7 @@
         </p>
       </div>
       <div class="actions">
-        {% if perms.game.add_question %}<a data-modal="change-dialog" href="{% url 'moderation:add' %}?category={{ category.slug }}&amp;next={{ request.get_full_path|urlencode:'' }}" aria-label="Add question to {{ category.name }}">Add question</a>{% endif %}
+        {% if perms.game.add_question %}<a data-modal="change-dialog" href="{% url 'moderation:add' %}?category={{ category.slug }}&amp;next={{ request.get_full_path|urlencode:'' }}" aria-label="Add questions to {{ category.name }}">Add questions</a>{% endif %}
         {% if perms.game.change_category %}<a data-modal="change-dialog" href="{% url 'moderation:category_edit' category.pk %}" aria-label="Edit category: {{ category.name }}">Edit</a>{% endif %}
         {% if perms.game.delete_category %}<a class="danger" data-modal="change-dialog" href="{% url 'moderation:category_delete' category.pk %}" aria-label="Delete category: {{ category.name }}">Delete</a>{% endif %}
       </div>

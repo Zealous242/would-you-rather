@@ -1,0 +1,14 @@
+{% extends "game/base.html" %}
+{% load static %}
+
+{% block title %}Add questions | Would You Rather{% endblock %}
+{% block scripts %}<script src="{% static 'moderation/rows.js' %}" defer></script>{% endblock %}
+
+{% block content %}
+<main class="auth">
+  <h1>Add questions</h1>
+  <p class="lead">They appear in the game as soon as you add them.</p>
+  {% include "moderation/_add_form.html" %}
+  <p class="switch"><a href="{% if next %}{{ next }}{% else %}{% url 'moderation:list' %}{% endif %}">Cancel</a></p>
+</main>
+{% endblock %}

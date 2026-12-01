@@ -1,19 +1,14 @@
 {% extends "game/base.html" %}
 
-{% block title %}{% if object %}Edit{% else %}Add{% endif %} question | Would You Rather{% endblock %}
+{% block title %}Edit question | Would You Rather{% endblock %}
 
 {% block content %}
 <main class="auth">
-  <h1>{% if object %}Edit question{% else %}Add a question{% endif %}</h1>
-  {% if object %}
+  <h1>Edit question</h1>
   {% with votes=object.votes.count %}
   <p class="lead">{% if votes %}{{ votes }} vote{{ votes|pluralize }} will stay with this question, so keep its meaning the same.{% else %}Nobody has voted on this question yet.{% endif %}</p>
   {% endwith %}
   {% include "accounts/_form.html" with submit="Save changes" %}
-  {% else %}
-  <p class="lead">It appears in the game as soon as you add it.</p>
-  {% include "accounts/_form.html" with submit="Add question" %}
-  {% endif %}
   <p class="switch"><a href="{% if next %}{{ next }}{% else %}{% url 'moderation:list' %}{% endif %}">Cancel</a></p>
 </main>
 {% endblock %}

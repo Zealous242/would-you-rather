@@ -1,0 +1,40 @@
+{# One category for every question. `rows` has a form for each question. #}
+{% with first=rows.0 %}
+<form method="post" data-max-rows="{{ max_rows }}">
+  {% csrf_token %}
+  {# The first button is the one Enter presses, so it has to be this. #}
+  <button type="submit" hidden></button>
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  {% if too_many %}<ul class="errorlist nonfield" role="alert"><li>You can add up to {{ max_rows }} questions at a time.</li></ul>{% endif %}
+  <div class="field">
+    <label for="{{ first.category.id_for_label }}">Category</label>
+    {{ first.category }}
+    {{ first.category.errors }}
+  </div>
+  <div class="rows">
+    {% for form in rows %}
+    <fieldset class="row">
+      <legend>Question</legend>
+      <button class="remove-row" type="button">Remove</button>
+      {{ form.non_field_errors }}
+      <div class="field">
+        <label for="{{ form.option_a.id_for_label }}">Would you rather</label>
+        {{ form.option_a }}
+        {{ form.option_a.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.option_b.id_for_label }}">Or</label>
+        {{ form.option_b }}
+        {{ form.option_b.errors }}
+      </div>
+    </fieldset>
+    {% endfor %}
+  </div>
+  <button class="more" type="submit" name="more" value="1" formnovalidate{% if rows|length >= max_rows %} disabled{% endif %}>Add another question</button>
+  <div class="field">
+    <label for="{{ first.is_active.id_for_label }}">Show in the game</label>
+    {{ first.is_active }}
+  </div>
+  <button class="submit" type="submit">Add {% if rows|length == 1 %}question{% else %}{{ rows|length }} questions{% endif %}</button>
+</form>
+{% endwith %}

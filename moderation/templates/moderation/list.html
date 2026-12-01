@@ -4,6 +4,7 @@
 {% block title %}{% if category %}{{ category.name }} questions{% else %}Moderate questions{% endif %} | Would You Rather{% endblock %}
 
 {% block scripts %}<script src="{% static 'moderation/modal.js' %}" defer></script>
+  <script src="{% static 'moderation/rows.js' %}" defer></script>
   <script src="{% static 'history/time.js' %}" defer></script>{% endblock %}
 
 {% block content %}
@@ -15,7 +16,7 @@
       <h1>{% if category %}{{ category.name }}{% else %}Moderate questions{% endif %}</h1>
       {% if category.description %}<p class="meta">{{ category.description }}</p>{% endif %}
     </div>
-    {% if add_form %}<a class="button" data-modal="add-dialog" href="{% url 'moderation:add' %}?{% if category %}category={{ category.slug }}&amp;{% endif %}next={{ request.get_full_path|urlencode:'' }}">Add question</a>{% endif %}
+    {% if rows %}<a class="button" data-modal="add-dialog" href="{% url 'moderation:add' %}?{% if category %}category={{ category.slug }}&amp;{% endif %}next={{ request.get_full_path|urlencode:'' }}">Add questions</a>{% endif %}
   </div>
 
   {% if messages %}
@@ -86,14 +87,14 @@
   {% endif %}
 </main>
 
-{% if add_form %}
-<dialog class="dialog" id="add-dialog" aria-label="Add a question">
+{% if rows %}
+<dialog class="dialog" id="add-dialog" aria-label="Add questions">
   <div class="dialog-body">
     <p class="dialog-error" role="alert" hidden></p>
     <div class="dialog-content">
-      <h2>Add a question</h2>
-      <p class="lead">It appears in the game as soon as you add it.</p>
-      {% include "accounts/_form.html" with form=add_form next=request.get_full_path submit="Add question" %}
+      <h2>Add questions</h2>
+      <p class="lead">They appear in the game as soon as you add them.</p>
+      {% include "moderation/_add_form.html" with next=request.get_full_path %}
     </div>
     <button type="button" class="cancel">Cancel</button>
   </div>

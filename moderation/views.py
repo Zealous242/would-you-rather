@@ -1,15 +1,24 @@
+from django.contrib import messages
 from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.contrib.auth.views import RedirectURLMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import Count, Q
+from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
-from django.views.generic import CreateView, DeleteView, ListView, UpdateView
+from django.views.generic import (
+    CreateView,
+    DeleteView,
+    ListView,
+    TemplateView,
+    UpdateView,
+)
 
 from game.models import Category, Question, Vote, percentages
 
+from .adding import MAX_ROWS, blank_rows, checked_rows, save_rows, with_another_row
 from .forms import CategoryForm, QuestionForm
 from .sorting import (
     CATEGORY_SORTS,
@@ -19,11 +28,6 @@ from .sorting import (
     find_categories,
     find_questions,
 )
-
-# The add form's fields need their own ids, as the list page can hold it and
-# the edit form at the same time.
-ADD_AUTO_ID = "add_%s"
-
 
 def menu(choices):
     """The values and labels of some sorting or status choices."""
@@ -83,9 +87,8 @@ class QuestionList(ModeratorView, ListView):
         )
         if self.request.user.has_perm("game.add_question"):
             # Start the add form on the category being viewed.
-            context["add_form"] = QuestionForm(
-                initial={"category": viewed}, auto_id=ADD_AUTO_ID
-            )
+            context["rows"] = blank_rows(viewed)
+            context["max_rows"] = MAX_ROWS
         return context
 
 
@@ -101,18 +104,36 @@ class CategoryQuestions(QuestionList):
         )
 
 
-class QuestionAdd(QuestionChange, CreateView):
+class QuestionAdd(ModeratorView, RedirectURLMixin, TemplateView):
+    """Add one or more questions to a category, all together or not at all."""
+
     permission_required = "game.add_question"
-    form_class = QuestionForm
-    template_name = "moderation/form.html"
-    success_message = "Question added."
+    template_name = "moderation/add.html"
+    next_page = "moderation:list"
 
-    def get_initial(self):
-        category = Category.objects.filter(slug=self.request.GET.get("category"))
-        return {**super().get_initial(), "category": category.first()}
+    def get_context_data(self, **kwargs):
+        if "rows" not in kwargs:
+            slug = self.request.GET.get("category")
+            kwargs["rows"] = blank_rows(Category.objects.filter(slug=slug).first())
+        return super().get_context_data(
+            next=self.get_redirect_url(), max_rows=MAX_ROWS, **kwargs
+        )
 
-    def get_form_kwargs(self):
-        return {**super().get_form_kwargs(), "auto_id": ADD_AUTO_ID}
+    def post(self, request, *args, **kwargs):
+        if "more" in request.POST:
+            context = {"rows": with_another_row(request.POST)}
+            return self.render_to_response(self.get_context_data(**context))
+        rows, valid = checked_rows(request.POST)
+        too_many = len(rows) > MAX_ROWS
+        if too_many or not valid:
+            context = {"rows": rows, "too_many": too_many}
+            return self.render_to_response(self.get_context_data(**context))
+        save_rows(rows)
+        count = len(rows)
+        messages.success(
+            request, "Question added." if count == 1 else f"{count} questions added."
+        )
+        return HttpResponseRedirect(self.get_success_url())
 
 
 class QuestionEdit(QuestionChange, UpdateView):
