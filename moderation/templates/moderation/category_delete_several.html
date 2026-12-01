@@ -1,0 +1,25 @@
+{% extends "game/base.html" %}
+
+{% block title %}Delete categories | Would You Rather{% endblock %}
+
+{% block content %}
+<main class="auth">
+  <h1>Delete {% if categories|length == 1 %}this category{% else %}these {{ categories|length }} categories{% endif %}?</h1>
+  <ul class="to-delete" tabindex="0" aria-label="Categories to delete">
+    {% for category in categories %}
+    <li>
+      <p class="pair">{{ category.name }}</p>
+      <p class="meta">{{ category.question_count }} question{{ category.question_count|pluralize }} &middot; {{ category.vote_count }} vote{{ category.vote_count|pluralize }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="lead">{% if question_count %}<strong>{{ question_count }} question{{ question_count|pluralize }}{% if vote_count %} and {{ vote_count }} vote{{ vote_count|pluralize }}{% endif %} will be deleted too.</strong> {% endif %}{% if everything %}<strong>This is every category, so the game will have nothing left to play.</strong> {% endif %}This can't be undone.</p>
+  <form method="post">
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    {% for category in categories %}<input type="hidden" name="ids" value="{{ category.pk }}">{% endfor %}
+    <button class="submit danger" type="submit">Delete {{ categories|length }} categor{{ categories|length|pluralize:"y,ies" }}{% if question_count %} and {{ question_count }} question{{ question_count|pluralize }}{% endif %}</button>
+  </form>
+  <p class="switch"><a href="{% if next %}{{ next }}{% else %}{% url 'moderation:categories' %}{% endif %}">Cancel</a></p>
+</main>
+{% endblock %}

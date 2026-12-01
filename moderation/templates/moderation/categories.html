@@ -4,6 +4,7 @@
 {% block title %}Moderate categories | Would You Rather{% endblock %}
 {% block scripts %}<script src="{% static 'moderation/modal.js' %}" defer></script>
   <script src="{% static 'moderation/rows.js' %}" defer></script>
+  <script src="{% static 'moderation/select.js' %}" defer></script>
   <script src="{% static 'history/time.js' %}" defer></script>{% endblock %}
 
 {% block content %}
@@ -45,9 +46,18 @@
 
   <p class="count">{{ categories|length }} categor{{ categories|length|pluralize:"y,ies" }}{% if request.GET.q or request.GET.status or request.GET.sort %}. <a href="{% url 'moderation:categories' %}">Clear sorting and filters</a>{% endif %}</p>
 
+  {% if categories and perms.game.delete_category and perms.game.delete_question %}
+  <form class="bulk" id="bulk" method="get" action="{% url 'moderation:category_delete_several' %}" data-modal="change-dialog">
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <label hidden><input type="checkbox" id="select-all" autocomplete="off"> Select all</label>
+    <button class="button danger" id="delete-selected" type="submit">Delete selected</button>
+  </form>
+  {% endif %}
+
   <ul class="questions">
     {% for category in categories %}
     <li{% if not category.shown_count %} class="is-hidden"{% endif %}>
+      {% if perms.game.delete_category and perms.game.delete_question %}<input class="pick" type="checkbox" form="bulk" name="ids" value="{{ category.pk }}" autocomplete="off" aria-label="Select: {{ category.name }}">{% endif %}
       <div class="question linked">
         <p class="pair"><a href="{% url 'moderation:category' category.pk %}">{{ category.name }}</a></p>
         <p class="meta">

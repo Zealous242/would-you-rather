@@ -149,28 +149,47 @@ class QuestionDelete(QuestionChange, DeleteView):
     success_message = "Question deleted."
 
 
-class QuestionDeleteSeveral(ModeratorView, RedirectURLMixin, TemplateView):
-    """Delete the questions ticked in a list, after confirming."""
+class DeleteSeveral(ModeratorView, RedirectURLMixin, TemplateView):
+    """Delete everything ticked in a list, after confirming."""
 
-    permission_required = "game.delete_question"
-    template_name = "moderation/delete_several.html"
-    next_page = "moderation:list"
+    one, many = "question", "questions"
+
+    def sent(self):
+        return self.request.POST if self.request.method == "POST" else self.request.GET
 
     def selected(self):
-        sent = self.request.POST if self.request.method == "POST" else self.request.GET
-        # Anything too long to be a question's id can't match one.
-        ids = {i for i in sent.getlist("ids") if i.isdecimal() and len(i) < 19}
-        return Question.objects.filter(pk__in=ids)
+        # Anything too long to be an id can't match one.
+        ids = {i for i in self.sent().getlist("ids") if i.isdecimal() and len(i) < 19}
+        return self.model.objects.filter(pk__in=ids)
 
     def dispatch(self, request, *args, **kwargs):
         if self.has_permission():
-            sent = request.POST if request.method == "POST" else request.GET
-            if not sent.getlist("ids"):
-                messages.error(request, "Select at least one question first.")
+            if not self.sent().getlist("ids"):
+                messages.error(request, f"Select at least one {self.one} first.")
                 return HttpResponseRedirect(self.get_success_url())
             if not self.selected().exists():
                 raise Http404
         return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(next=self.get_redirect_url(), **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        _, deleted = self.selected().delete()
+        count = deleted.get(self.model._meta.label, 0)
+        messages.success(
+            request,
+            f"{self.one.capitalize()} deleted."
+            if count == 1
+            else f"{count} {self.many} deleted.",
+        )
+        return HttpResponseRedirect(self.get_success_url())
+
+
+class QuestionDeleteSeveral(DeleteSeveral):
+    permission_required = "game.delete_question"
+    template_name = "moderation/delete_several.html"
+    next_page = "moderation:list"
 
     def get_context_data(self, **kwargs):
         questions = (
@@ -182,18 +201,8 @@ class QuestionDeleteSeveral(ModeratorView, RedirectURLMixin, TemplateView):
         return super().get_context_data(
             questions=questions,
             vote_count=sum(question.vote_count for question in questions),
-            next=self.get_redirect_url(),
             **kwargs,
         )
-
-    def post(self, request, *args, **kwargs):
-        _, deleted = self.selected().delete()
-        count = deleted.get("game.Question", 0)
-        messages.success(
-            request,
-            "Question deleted." if count == 1 else f"{count} questions deleted.",
-        )
-        return HttpResponseRedirect(self.get_success_url())
 
 
 class CategoryView(ModeratorView):
@@ -241,5 +250,24 @@ class CategoryDelete(CategoryView, SuccessMessageMixin, DeleteView):
         return super().get_context_data(
             question_count=self.object.questions.count(),
             vote_count=Vote.objects.filter(question__category=self.object).count(),
+            **kwargs,
+        )
+
+
+class CategoryDeleteSeveral(DeleteSeveral):
+    # This deletes the categories' questions as well, so it needs both.
+    permission_required = ["game.delete_category", "game.delete_question"]
+    template_name = "moderation/category_delete_several.html"
+    next_page = "moderation:categories"
+    model = Category
+    one, many = "category", "categories"
+
+    def get_context_data(self, **kwargs):
+        categories = find_categories({}).filter(pk__in=self.selected())
+        return super().get_context_data(
+            categories=categories,
+            question_count=sum(category.question_count for category in categories),
+            vote_count=sum(category.vote_count for category in categories),
+            everything=len(categories) == Category.objects.count(),
             **kwargs,
         )
