@@ -164,3 +164,11 @@ class AccountTests(TestCase):
         self.cast(self.first, "b")
         self.assertEqual(Vote.objects.filter(user=None).count(), 1)
         self.assertEqual(Vote.objects.get(user=self.user).choice, "a")
+
+    def test_logging_in_keeps_the_question_on_screen(self):
+        url = reverse("game:next_question")
+        asked = self.client.get(url).json()["id"]
+        self.cast(Question.objects.get(pk=asked), "a")
+        self.log_in()
+        data = self.client.get(url, {"resume": 1}).json()
+        self.assertEqual((data["id"], data["result"]["choice"]), (asked, "a"))

@@ -12,7 +12,7 @@
   let question = null; // the question on screen
   let state = "loading"; // loading | asking | voting | answered | error
   let loading = null; // AbortController for the request in flight
-  let answered = Number($("answered").textContent);
+  let resumed = false; // whether the saved question has been restored yet
 
   const selectedSlugs = () => boxes.filter((b) => b.checked).map((b) => b.value);
 
@@ -38,14 +38,18 @@
     setState("loading");
     status.textContent = "";
     try {
-      const response = await fetch(`${game.dataset.questionUrl}?${query()}`, {
+      // The first load picks up where the player left off, e.g. after a refresh.
+      const params = resumed ? query() : `resume=1&${query()}`;
+      const response = await fetch(`${game.dataset.questionUrl}?${params}`, {
         signal: request.signal,
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
       if (request.signal.aborted) return;
       question = data;
+      resumed = true;
       showQuestion();
+      if (data.result) showResult(data.result);
     } catch (error) {
       if (request.signal.aborted) return;
       question = null;
@@ -83,6 +87,8 @@
       );
       if (!response.ok) throw new Error(response.statusText);
       showResult(await response.json());
+      next.focus({ preventScroll: true });
+      next.scrollIntoView({ block: "nearest" });
     } catch (error) {
       setState("asking");
       status.textContent = "Your vote didn't go through. Choose again.";
@@ -96,16 +102,13 @@
       option.style.setProperty("--level", `${percent}%`);
       option.classList.toggle("chosen", option.dataset.choice === result.choice);
     });
-    answered = result.answered ?? answered + 1;
-    $("answered").textContent = answered;
+    $("answered").textContent = result.answered;
     setState("answered");
     const agree = result[`percent_${result.choice}`];
     status.textContent =
       result.total === 1
         ? "You're the first to answer this one."
         : `${agree}% of ${result.total} players chose this, including you.`;
-    next.focus({ preventScroll: true });
-    next.scrollIntoView({ block: "nearest" });
   }
 
   function updatePicker() {

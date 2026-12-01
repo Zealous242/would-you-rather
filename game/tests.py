@@ -75,7 +75,7 @@ class GameTests(TestCase):
             data,
             {
                 "choice": "b",
-                "answered": None,
+                "answered": 1,
                 "total": 3,
                 "percent_a": 67,
                 "percent_b": 33,
@@ -104,3 +104,77 @@ class GameTests(TestCase):
         self.assertEqual(
             [c.order for c in categories], list(range(Category.objects.count()))
         )
+
+    def resume(self, *slugs):
+        return self.client.get(
+            reverse("game:next_question"), {"resume": 1, "category": slugs}
+        ).json()
+
+    def test_refresh_keeps_the_unanswered_question(self):
+        asked = self.ask().json()
+        for _ in range(3):
+            data = self.resume()
+            self.assertEqual(data["id"], asked["id"])
+            self.assertIsNone(data["result"])
+
+    def test_refresh_keeps_the_answer_and_total(self):
+        asked = Question.objects.get(pk=self.ask().json()["id"])
+        self.cast(asked, "b")
+        data = self.resume()
+        self.assertEqual(data["id"], asked.pk)
+        self.assertEqual(
+            data["result"],
+            {
+                "choice": "b",
+                "answered": 1,
+                "total": 1,
+                "percent_a": 0,
+                "percent_b": 100,
+            },
+        )
+        self.assertContains(
+            self.client.get(reverse("game:index")), '<strong id="answered">1</strong>'
+        )
+
+    def test_first_visit_has_nothing_to_resume(self):
+        self.assertIsNone(self.resume()["result"])
+        self.assertContains(
+            Client().get(reverse("game:index")), '<strong id="answered">0</strong>'
+        )
+
+    def test_next_question_moves_on_from_the_saved_one(self):
+        first = self.ask().json()["id"]
+        second = self.ask().json()["id"]
+        self.assertNotEqual(first, second)
+        self.assertEqual(self.resume()["id"], second)
+
+    def test_resume_respects_the_chosen_categories(self):
+        asked = self.ask("food-drink").json()["id"]
+        self.assertEqual(self.resume("food-drink", "kids-family")["id"], asked)
+        self.assertEqual(
+            self.resume("kids-family")["category"]["slug"], "kids-family"
+        )
+
+    def test_resume_skips_a_hidden_question(self):
+        asked = self.ask().json()["id"]
+        Question.objects.filter(pk=asked).update(is_active=False)
+        self.assertNotEqual(self.resume()["id"], asked)
+
+    def test_repeated_question_is_not_shown_as_already_answered(self):
+        Question.objects.exclude(category__slug="food-drink").delete()
+        for _ in range(20):
+            self.cast(Question.objects.get(pk=self.ask().json()["id"]), "a")
+        repeat = self.ask().json()
+        self.assertTrue(repeat["restarted"])
+        self.assertIsNone(self.resume()["result"])
+
+    def test_vote_after_session_expires_gets_a_new_session(self):
+        first, second = Question.objects.order_by("pk")[:2]
+        for client in (self.client, Client()):
+            client.get(reverse("game:next_question"))
+            client.session.delete()
+            self.cast(first, "a", client)
+            self.assertEqual(self.cast(second, "a", client).json()["answered"], 2)
+        keys = set(Vote.objects.values_list("session_key", flat=True))
+        self.assertEqual(len(keys), 2)
+        self.assertNotIn("", keys)

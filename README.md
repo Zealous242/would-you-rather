@@ -33,7 +33,8 @@ and serve the static files, which Django only does itself in debug mode.
 
 ## Accounts
 
-Anyone can play as a guest. Players who register keep their answers and total
+Anyone can play as a guest, and refreshing the page keeps their place. A
+guest's progress lasts for two weeks after they last played. Players who register keep their answers and total
 across devices, and answers given as a guest move to the account on login.
 There is no email address on accounts, so a forgotten password has to be reset
 with `manage.py changepassword <username>` or in `/admin/`.
