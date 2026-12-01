@@ -6,6 +6,13 @@ app_name = "moderation"
 
 urlpatterns = [
     path("", views.QuestionList.as_view(), name="list"),
+    path("categories/", views.CategoryList.as_view(), name="categories"),
+    path("categories/add/", views.CategoryAdd.as_view(), name="category_add"),
+    path(
+        "categories/<int:pk>/delete/",
+        views.CategoryDelete.as_view(),
+        name="category_delete",
+    ),
     path("add/", views.QuestionAdd.as_view(), name="add"),
     path("<int:pk>/edit/", views.QuestionEdit.as_view(), name="edit"),
     path("<int:pk>/delete/", views.QuestionDelete.as_view(), name="delete"),

@@ -211,6 +211,10 @@ html:has(dialog[open]) { overflow: hidden; }
 @keyframes dialog-in { from { opacity: 0; transform: translateY(12px); } }
 .moderate { max-width: 1000px; margin: 0 auto; padding: 32px 32px 48px; }
 .moderate a { color: var(--cobalt); font-weight: 600; }
+.tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+.moderate .tabs a { padding: 8px 18px; border-radius: 99px; background: var(--mist); color: var(--navy); text-decoration: none; }
+.moderate .tabs a:hover { background: var(--sky); }
+.moderate .tabs [aria-current] { background: var(--navy); color: var(--white); }
 .moderate-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
 .moderate h1 { margin: 0; color: var(--navy); font: 800 1.9rem/1.15 var(--display); letter-spacing: -.02em; }
 .button, .moderate a.button {

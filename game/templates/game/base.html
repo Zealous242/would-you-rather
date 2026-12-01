@@ -35,7 +35,7 @@
           </p>
           <a href="{% url 'history:list' %}">Your history</a>
           <a href="{% url 'accounts:settings' %}">Account settings</a>
-          {% if perms.game.view_question %}<a href="{% url 'moderation:list' %}">Moderate questions</a>{% endif %}
+          {% if perms.game.view_question %}<a href="{% url 'moderation:list' %}">Moderate</a>{% endif %}
           <form class="logout" method="post" action="{% url 'accounts:logout' %}">
             {% csrf_token %}
             <input type="hidden" name="next" value="{% url 'game:index' %}">

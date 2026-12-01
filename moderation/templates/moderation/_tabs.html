@@ -1,0 +1,4 @@
+<nav class="tabs" aria-label="Moderation">
+  <a href="{% url 'moderation:list' %}"{% if tab == "questions" %} aria-current="page"{% endif %}>Questions</a>
+  <a href="{% url 'moderation:categories' %}"{% if tab == "categories" %} aria-current="page"{% endif %}>Categories</a>
+</nav>

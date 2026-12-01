@@ -2,13 +2,14 @@ from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.contrib.auth.views import RedirectURLMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import Count, Q
+from django.urls import reverse_lazy
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
-from game.models import Category, Question
+from game.models import Category, Question, Vote
 
-from .forms import QuestionForm
+from .forms import CategoryForm, QuestionForm
 
 # The add form's fields need their own ids, as the list page can hold it and
 # the edit form at the same time.
@@ -78,6 +79,10 @@ class QuestionAdd(QuestionChange, CreateView):
     template_name = "moderation/form.html"
     success_message = "Question added."
 
+    def get_initial(self):
+        category = Category.objects.filter(slug=self.request.GET.get("category"))
+        return {**super().get_initial(), "category": category.first()}
+
     def get_form_kwargs(self):
         return {**super().get_form_kwargs(), "auto_id": ADD_AUTO_ID}
 
@@ -93,3 +98,41 @@ class QuestionDelete(QuestionChange, DeleteView):
     permission_required = "game.delete_question"
     template_name = "moderation/delete.html"
     success_message = "Question deleted."
+
+
+class CategoryView(ModeratorView):
+    model = Category
+    success_url = reverse_lazy("moderation:categories")
+
+
+class CategoryList(CategoryView, ListView):
+    permission_required = "game.view_category"
+    template_name = "moderation/categories.html"
+    context_object_name = "categories"
+
+    def get_queryset(self):
+        return Category.objects.annotate(
+            question_count=Count("questions"),
+            shown_count=Count("questions", filter=Q(questions__is_active=True)),
+        ).order_by("order", "name")
+
+
+class CategoryAdd(CategoryView, SuccessMessageMixin, CreateView):
+    permission_required = "game.add_category"
+    form_class = CategoryForm
+    template_name = "moderation/category_form.html"
+    success_message = "Category added. Now add some questions to it."
+
+
+class CategoryDelete(CategoryView, SuccessMessageMixin, DeleteView):
+    # This deletes the category's questions as well, so it needs both.
+    permission_required = ["game.delete_category", "game.delete_question"]
+    template_name = "moderation/category_delete.html"
+    success_message = "Category deleted."
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            question_count=self.object.questions.count(),
+            vote_count=Vote.objects.filter(question__category=self.object).count(),
+            **kwargs,
+        )

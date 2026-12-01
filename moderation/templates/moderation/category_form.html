@@ -1,0 +1,12 @@
+{% extends "game/base.html" %}
+
+{% block title %}Add category | Would You Rather{% endblock %}
+
+{% block content %}
+<main class="auth">
+  <h1>Add a category</h1>
+  <p class="lead">Players can pick it once it has at least one question.</p>
+  {% include "accounts/_form.html" with submit="Add category" %}
+  <p class="switch"><a href="{% url 'moderation:categories' %}">Cancel</a></p>
+</main>
+{% endblock %}

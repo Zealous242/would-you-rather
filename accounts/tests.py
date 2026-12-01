@@ -242,7 +242,7 @@ class NavbarAndSettingsTests(TestCase):
 
     def test_menu_for_moderators(self):
         call_command("moderator", "sam", stdout=StringIO())
-        self.assertContains(self.client.get(self.home), "Moderate questions")
+        self.assertContains(self.client.get(self.home), ">Moderate</a>", count=2)
         self.assertContains(self.client.get(self.settings_url), "You're a moderator.")
 
     def test_guests_get_links_instead_of_the_menu(self):

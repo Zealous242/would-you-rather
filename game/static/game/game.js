@@ -44,8 +44,15 @@
         signal: request.signal,
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error);
       if (request.signal.aborted) return;
+      if (response.status === 404) {
+        // Such as when a moderator has deleted the chosen category.
+        question = null;
+        status.textContent = "There are no questions here. Reload the page to update the categories.";
+        setState("error");
+        return;
+      }
+      if (!response.ok) throw new Error(data.error);
       question = data;
       resumed = true;
       showQuestion();

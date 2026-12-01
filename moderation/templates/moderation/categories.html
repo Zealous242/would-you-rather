@@ -1,0 +1,42 @@
+{% extends "game/base.html" %}
+{% load static %}
+
+{% block title %}Moderate categories | Would You Rather{% endblock %}
+{% block scripts %}<script src="{% static 'moderation/modal.js' %}" defer></script>{% endblock %}
+
+{% block content %}
+<main class="moderate">
+  {% include "moderation/_tabs.html" with tab="categories" %}
+  <div class="moderate-head">
+    <h1>Moderate categories</h1>
+    {% if perms.game.add_category %}<a class="button" data-modal="change-dialog" href="{% url 'moderation:category_add' %}">Add category</a>{% endif %}
+  </div>
+
+  {% if messages %}
+  <div role="status">{% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}</div>
+  {% endif %}
+
+  <p class="count">{{ categories|length }} categor{{ categories|length|pluralize:"y,ies" }}</p>
+
+  <ul class="questions">
+    {% for category in categories %}
+    <li{% if not category.shown_count %} class="is-hidden"{% endif %}>
+      <div class="question">
+        <p class="pair">{{ category.name }}</p>
+        <p class="meta">
+          {% if category.description %}{{ category.description }} &middot; {% endif %}<a href="{% url 'moderation:list' %}?category={{ category.slug }}">{{ category.question_count }} question{{ category.question_count|pluralize }}</a>{% if not category.shown_count %} &middot; <strong>Not in the game until it has a question to show</strong>{% endif %}
+        </p>
+      </div>
+      <div class="actions">
+        {% if perms.game.add_question %}<a data-modal="change-dialog" href="{% url 'moderation:add' %}?category={{ category.slug }}&amp;next={{ request.path|urlencode:'' }}" aria-label="Add question to {{ category.name }}">Add question</a>{% endif %}
+        {% if perms.game.delete_category %}<a class="danger" data-modal="change-dialog" href="{% url 'moderation:category_delete' category.pk %}" aria-label="Delete category: {{ category.name }}">Delete</a>{% endif %}
+      </div>
+    </li>
+    {% empty %}
+    <li>There are no categories. Add one to start building the game.</li>
+    {% endfor %}
+  </ul>
+</main>
+
+{% include "moderation/_change_dialog.html" %}
+{% endblock %}

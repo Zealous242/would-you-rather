@@ -5,7 +5,7 @@
 
   const GENERAL_ERROR =
     "That didn't work. Check your connection, or reload the page and try again.";
-  const GONE_ERROR = "This question no longer exists. Reload the page to update the list.";
+  const GONE_ERROR = "This no longer exists. Reload the page to update the list.";
 
   const parse = async (response) =>
     new DOMParser().parseFromString(await response.text(), "text/html");

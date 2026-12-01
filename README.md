@@ -55,8 +55,9 @@ After updating the code, run `manage.py migrate` to update the database.
 ## Moderators
 
 Everyone who registers is a normal player. Moderators can also add, edit, hide
-and delete questions at `/moderate/`, but can't open `/admin/`. To make a
-registered player a moderator, or undo it:
+and delete questions, and add and delete categories, at `/moderate/`. They
+can't open `/admin/`. Deleting a category deletes its questions and their
+votes. To make a registered player a moderator, or undo it:
 
 ```powershell
 .venv\Scripts\python.exe manage.py moderator <username>
@@ -94,7 +95,7 @@ Remove them before making the site public.
 - In Django's admin: run `manage.py createsuperuser`, then go to `/admin/`.
 - In the file: add to `game/data/questions.json` and re-run
   `manage.py load_questions --add-missing`. This also brings back bundled
-  questions that were deleted or reworded on the site.
+  questions and categories that were deleted or reworded on the site.
 
 ## Test
 
