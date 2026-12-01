@@ -213,3 +213,101 @@ class TestUsersCommandTests(TestCase):
                 with self.assertRaises(CommandError):
                     self.run_command()
         self.assertEqual(User.objects.count(), 0)
+
+
+class NavbarAndSettingsTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user("sam", password=PASSWORD)
+        self.settings_url = reverse("accounts:settings")
+        self.password_url = reverse("accounts:password")
+        self.home = reverse("game:index")
+        self.client.force_login(self.user)
+
+    def change_password(self, **changes):
+        data = {
+            "old_password": PASSWORD,
+            "new_password1": "another-fine-horse",
+            "new_password2": "another-fine-horse",
+        }
+        return self.client.post(self.password_url, {**data, **changes})
+
+    def test_menu_for_registered_users(self):
+        page = self.client.get(self.home)
+        self.assertContains(page, "Account menu for sam")
+        self.assertContains(page, '<span class="avatar" aria-hidden="true">S</span>')
+        self.assertContains(page, self.settings_url)
+        self.assertContains(page, "Log out")
+        self.assertNotContains(page, "Register")
+        self.assertNotContains(page, "Moderate")
+
+    def test_menu_for_moderators(self):
+        call_command("moderator", "sam", stdout=StringIO())
+        self.assertContains(self.client.get(self.home), "Moderate questions")
+        self.assertContains(self.client.get(self.settings_url), "You're a moderator.")
+
+    def test_guests_get_links_instead_of_the_menu(self):
+        page = Client().get(self.home)
+        self.assertNotContains(page, "account-menu")
+        self.assertContains(page, "Register")
+
+    def test_username_is_escaped_in_the_menu(self):
+        User.objects.filter(pk=self.user.pk).update(username="<b>sam")
+        self.assertNotContains(self.client.get(self.home), "<b>sam")
+
+    def test_settings_need_login(self):
+        for url in (self.settings_url, self.password_url):
+            self.assertRedirects(
+                Client().get(url), f"{reverse('accounts:login')}?next={url}"
+            )
+
+    def test_change_username(self):
+        page = self.client.post(self.settings_url, {"username": "Sam2"}, follow=True)
+        self.assertContains(page, "Username changed.")
+        self.assertContains(page, "Account menu for Sam2")
+
+    def test_username_case_can_be_changed(self):
+        self.client.post(self.settings_url, {"username": "SAM"})
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.username, "SAM")
+
+    def test_taken_or_invalid_username_is_rejected(self):
+        User.objects.create_user("alex")
+        for username in ("ALEX", "", "not allowed!"):
+            with self.subTest(username):
+                page = self.client.post(self.settings_url, {"username": username})
+                self.assertContains(page, "errorlist")
+                # The navbar still shows the real name.
+                self.assertContains(page, "Account menu for sam")
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.username, "sam")
+
+    def test_settings_only_change_the_username(self):
+        other = User.objects.create_user("alex")
+        self.client.post(
+            self.settings_url,
+            {"username": "sam3", "is_staff": "on", "is_superuser": "on", "id": other.pk},
+        )
+        self.user.refresh_from_db()
+        other.refresh_from_db()
+        self.assertEqual((self.user.username, other.username), ("sam3", "alex"))
+        self.assertFalse(self.user.is_staff or self.user.is_superuser)
+
+    def test_change_password_keeps_this_device_logged_in(self):
+        other_device = Client()
+        other_device.force_login(self.user)
+        self.assertRedirects(self.change_password(), self.settings_url)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("another-fine-horse"))
+        self.assertContains(self.client.get(self.home), "Account menu for sam")
+        self.assertNotContains(other_device.get(self.home), "Account menu")
+
+    def test_bad_password_changes_are_rejected(self):
+        for changes in (
+            {"old_password": "wrong"},
+            {"new_password2": "different"},
+            {"new_password1": "12345", "new_password2": "12345"},
+        ):
+            with self.subTest(changes):
+                self.assertContains(self.change_password(**changes), "errorlist")
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password(PASSWORD))

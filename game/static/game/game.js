@@ -171,6 +171,7 @@
 
   document.addEventListener("keydown", (event) => {
     if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.target.closest?.(".navbar")) return; // using the account menu
     if (event.key === "ArrowLeft") choose("a");
     else if (event.key === "ArrowRight") choose("b");
     else if (event.key.toLowerCase() === "n" && !next.disabled) loadQuestion();

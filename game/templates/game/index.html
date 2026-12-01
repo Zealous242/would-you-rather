@@ -5,8 +5,6 @@
 
 {% block brand %}<h1 class="brand">Would you rather<span>&hellip;</span></h1>{% endblock %}
 
-{% block tally %}<p class="tally"><strong id="answered">{{ answered }}</strong> answered</p>{% endblock %}
-
 {% block content %}
   <main class="layout" id="game"
         data-question-url="{% url 'game:next_question' %}"
@@ -43,7 +41,10 @@
     </section>
 
     <section class="play" aria-label="Question">
-      <p class="current" id="current-category">&nbsp;</p>
+      <div class="play-head">
+        <p class="current" id="current-category">&nbsp;</p>
+        <p class="tally"><strong id="answered">{{ answered }}</strong> answered</p>
+      </div>
       <div class="options" id="options">
         <button type="button" class="option a" data-choice="a" disabled>
           <span class="level" aria-hidden="true"></span>

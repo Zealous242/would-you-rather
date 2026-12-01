@@ -8,28 +8,47 @@
   <title>{% block title %}Would You Rather{% endblock %}</title>
   <link rel="icon" href="{% static 'game/favicon.svg' %}" type="image/svg+xml">
   <link rel="stylesheet" href="{% static 'game/style.css' %}">
+  <script src="{% static 'game/nav.js' %}" defer></script>
   {% block scripts %}{% endblock %}
 </head>
 <body>
-  <header class="masthead">
-    {% block brand %}<p class="brand"><a href="{% url 'game:index' %}">Would you rather<span>&hellip;</span></a></p>{% endblock %}
-    <div class="account">
-      {% block tally %}{% endblock %}
+  <header class="navbar">
+    <nav class="navbar-inner" aria-label="Main">
+      {% block brand %}<p class="brand"><a href="{% url 'game:index' %}">Would you rather<span>&hellip;</span></a></p>{% endblock %}
+      {% with section=request.resolver_match.namespace %}
+      <div class="nav-links">
+        <a href="{% url 'game:index' %}"{% if section == "game" %} aria-current="page"{% endif %}>Play</a>
+        {% if perms.game.view_question %}<a href="{% url 'moderation:list' %}"{% if section == "moderation" %} aria-current="page"{% endif %}>Moderate</a>{% endif %}
+      </div>
+      {% endwith %}
       {% block account %}
       {% if user.is_authenticated %}
-      {% if perms.game.view_question %}<a href="{% url 'moderation:list' %}">Moderate</a>{% endif %}
-      <span class="name" title="Logged in as {{ user.username }}">{{ user.username }}</span>
-      <form class="logout" method="post" action="{% url 'accounts:logout' %}">
-        {% csrf_token %}
-        <input type="hidden" name="next" value="{% url 'game:index' %}">
-        <button type="submit">Log out</button>
-      </form>
+      <details class="account-menu">
+        <summary aria-label="Account menu for {{ user.username }}" title="{{ user.username }}">
+          <span class="avatar" aria-hidden="true">{{ user.username|first|upper }}</span>
+        </summary>
+        <div class="menu">
+          <p class="menu-user">
+            <span>Logged in as</span>
+            <strong>{{ user.username }}</strong>
+          </p>
+          <a href="{% url 'accounts:settings' %}">Account settings</a>
+          {% if perms.game.view_question %}<a href="{% url 'moderation:list' %}">Moderate questions</a>{% endif %}
+          <form class="logout" method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{% url 'game:index' %}">
+            <button type="submit">Log out</button>
+          </form>
+        </div>
+      </details>
       {% else %}
-      <a data-keep-page href="{% url 'accounts:login' %}">Log in</a>
-      <a data-keep-page class="primary" href="{% url 'accounts:register' %}">Register</a>
+      <div class="guest-links">
+        <a data-keep-page href="{% url 'accounts:login' %}">Log in</a>
+        <a data-keep-page class="primary" href="{% url 'accounts:register' %}">Register</a>
+      </div>
       {% endif %}
       {% endblock %}
-    </div>
+    </nav>
   </header>
 
 {% block content %}{% endblock %}
