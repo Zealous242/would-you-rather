@@ -103,6 +103,17 @@
     openers[dialog.id] = setUp(dialog);
   });
 
+  // A form that opens a modal sends its choices to the page shown in it.
+  document.addEventListener("submit", (event) => {
+    const form = event.target;
+    const open = openers[form.dataset.modal];
+    if (!open) return;
+    event.preventDefault();
+    const url = new URL(form.action);
+    url.search = new URLSearchParams(new FormData(form));
+    open({ href: url.href, textContent: event.submitter?.textContent ?? "" });
+  });
+
   document.addEventListener("click", (event) => {
     if (event.ctrlKey || event.metaKey || event.shiftKey) return; // new tab or window
     const link = event.target.closest("a[data-modal]");

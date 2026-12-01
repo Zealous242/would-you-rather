@@ -3,7 +3,7 @@ from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.contrib.auth.views import RedirectURLMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import Count, Q
-from django.http import HttpResponseRedirect
+from django.http import Http404, HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
 from django.utils.decorators import method_decorator
@@ -147,6 +147,53 @@ class QuestionDelete(QuestionChange, DeleteView):
     permission_required = "game.delete_question"
     template_name = "moderation/delete.html"
     success_message = "Question deleted."
+
+
+class QuestionDeleteSeveral(ModeratorView, RedirectURLMixin, TemplateView):
+    """Delete the questions ticked in a list, after confirming."""
+
+    permission_required = "game.delete_question"
+    template_name = "moderation/delete_several.html"
+    next_page = "moderation:list"
+
+    def selected(self):
+        sent = self.request.POST if self.request.method == "POST" else self.request.GET
+        # Anything too long to be a question's id can't match one.
+        ids = {i for i in sent.getlist("ids") if i.isdecimal() and len(i) < 19}
+        return Question.objects.filter(pk__in=ids)
+
+    def dispatch(self, request, *args, **kwargs):
+        if self.has_permission():
+            sent = request.POST if request.method == "POST" else request.GET
+            if not sent.getlist("ids"):
+                messages.error(request, "Select at least one question first.")
+                return HttpResponseRedirect(self.get_success_url())
+            if not self.selected().exists():
+                raise Http404
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        questions = (
+            self.selected()
+            .select_related("category")
+            .annotate(vote_count=Count("votes"))
+            .order_by("category__order", "category__name", "pk")
+        )
+        return super().get_context_data(
+            questions=questions,
+            vote_count=sum(question.vote_count for question in questions),
+            next=self.get_redirect_url(),
+            **kwargs,
+        )
+
+    def post(self, request, *args, **kwargs):
+        _, deleted = self.selected().delete()
+        count = deleted.get("game.Question", 0)
+        messages.success(
+            request,
+            "Question deleted." if count == 1 else f"{count} questions deleted.",
+        )
+        return HttpResponseRedirect(self.get_success_url())
 
 
 class CategoryView(ModeratorView):

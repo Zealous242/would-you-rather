@@ -5,6 +5,7 @@
 
 {% block scripts %}<script src="{% static 'moderation/modal.js' %}" defer></script>
   <script src="{% static 'moderation/rows.js' %}" defer></script>
+  <script src="{% static 'moderation/select.js' %}" defer></script>
   <script src="{% static 'history/time.js' %}" defer></script>{% endblock %}
 
 {% block content %}
@@ -61,9 +62,18 @@
 
   <p class="count">{{ paginator.count }} question{{ paginator.count|pluralize }}{% if request.GET.q or request.GET.status or request.GET.sort or request.GET.category and not category %}. <a href="{{ request.path }}">Clear sorting and filters</a>{% endif %}</p>
 
+  {% if page_obj.object_list and perms.game.delete_question %}
+  <form class="bulk" id="bulk" method="get" action="{% url 'moderation:delete_several' %}" data-modal="change-dialog">
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <label hidden><input type="checkbox" id="select-all" autocomplete="off"> Select all on this page</label>
+    <button class="button danger" id="delete-selected" type="submit">Delete selected</button>
+  </form>
+  {% endif %}
+
   <ul class="questions">
     {% for question in page_obj %}
     <li{% if not question.is_active %} class="is-hidden"{% endif %}>
+      {% if perms.game.delete_question %}<input class="pick" type="checkbox" form="bulk" name="ids" value="{{ question.pk }}" autocomplete="off" aria-label="Select: {{ question }}">{% endif %}
       <div class="question">
         <p class="pair"><span class="prompt">Would you rather<span>&hellip;</span></span> {{ question.option_a }} <em>or</em> {{ question.option_b }}</p>
         <p class="meta">{% if not category %}{{ question.category.name }} &middot; {% endif %}{{ question.vote_count }} vote{{ question.vote_count|pluralize }}{% if question.vote_count %} ({{ question.percent_a }}% to {{ question.percent_b }}%){% endif %}{% if question.created_at %} &middot; Added <time datetime="{{ question.created_at|date:'c' }}" data-show="day">{{ question.created_at|date:'j M Y' }}</time>{% endif %}{% if not question.is_active %} &middot; <strong>Hidden</strong>{% endif %}</p>

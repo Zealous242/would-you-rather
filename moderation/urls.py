@@ -24,6 +24,7 @@ urlpatterns = [
         name="category_delete",
     ),
     path("add/", views.QuestionAdd.as_view(), name="add"),
+    path("delete/", views.QuestionDeleteSeveral.as_view(), name="delete_several"),
     path("<int:pk>/edit/", views.QuestionEdit.as_view(), name="edit"),
     path("<int:pk>/delete/", views.QuestionDelete.as_view(), name="delete"),
 ]

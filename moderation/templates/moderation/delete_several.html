@@ -1,0 +1,25 @@
+{% extends "game/base.html" %}
+
+{% block title %}Delete questions | Would You Rather{% endblock %}
+
+{% block content %}
+<main class="auth">
+  <h1>Delete {% if questions|length == 1 %}this question{% else %}these {{ questions|length }} questions{% endif %}?</h1>
+  <ul class="to-delete" tabindex="0" aria-label="Questions to delete">
+    {% for question in questions %}
+    <li>
+      <p class="pair"><span class="prompt">Would you rather<span>&hellip;</span></span> {{ question.option_a }} <em>or</em> {{ question.option_b }}</p>
+      <p class="meta">{{ question.category.name }} &middot; {{ question.vote_count }} vote{{ question.vote_count|pluralize }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="lead">{% if vote_count %}<strong>{{ vote_count }} vote{{ vote_count|pluralize }} will be deleted too.</strong> {% endif %}This can't be undone.</p>
+  <form method="post">
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    {% for question in questions %}<input type="hidden" name="ids" value="{{ question.pk }}">{% endfor %}
+    <button class="submit danger" type="submit">Delete {{ questions|length }} question{{ questions|length|pluralize }}</button>
+  </form>
+  <p class="switch"><a href="{% if next %}{{ next }}{% else %}{% url 'moderation:list' %}{% endif %}">Cancel</a></p>
+</main>
+{% endblock %}

@@ -236,7 +236,7 @@ class ModerationTests(TestCase):
         page = self.client.get(LIST, {"category": "food-drink"})
         self.assertContains(page, 'id="change-dialog" data-load', count=1)
         # An edit and a delete link for each of the 20 questions.
-        self.assertContains(page, 'data-modal="change-dialog"', count=40)
+        self.assertContains(page, 'data-modal="change-dialog" href=', count=40)
         self.assertContains(page, f'href="{self.edit}?next=')
         self.assertContains(page, f'href="{self.delete}?next=')
 

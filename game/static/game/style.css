@@ -276,6 +276,20 @@ html:has(dialog[open]) { overflow: hidden; }
 .count { margin: 20px 0 8px; color: var(--slate); }
 .questions { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--mist); }
 .questions li { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 14px 0; border-bottom: 2px solid var(--mist); }
+/* Selecting several questions */
+.bulk { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px 20px; padding: 8px 0 12px; }
+.bulk label { display: flex; align-items: center; gap: 12px; margin-right: auto; color: var(--navy); font-weight: 600; cursor: pointer; }
+.bulk label[hidden] { display: none; }
+.pick, #select-all { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--azure); cursor: pointer; }
+.button.danger { min-height: 42px; border-color: #b3172f; background: #b3172f; }
+.button.danger:hover:enabled { border-color: #8a0f22; background: #8a0f22; }
+.button:disabled { opacity: .45; }
+.questions .pick + .question { flex: 1; }
+.questions li:has(.pick:checked) { background: var(--mist); box-shadow: -10px 0 0 var(--mist), 10px 0 0 var(--mist); }
+.to-delete { max-height: 220px; margin: 12px 0; padding: 0 14px; overflow-y: auto; border: 2px solid var(--mist); border-radius: 12px; list-style: none; }
+.to-delete li { padding: 10px 0; }
+.to-delete li + li { border-top: 2px solid var(--mist); }
+.dialog .to-delete .pair { margin: 0; }
 .question { min-width: 0; }
 /* The link covers the whole of the category's text, so all of it is clickable. */
 .question.linked { position: relative; flex: 1; align-self: stretch; margin: -14px 0 -14px -14px; padding: 14px; }
@@ -528,6 +542,8 @@ kbd {
   .filters .button { grid-column: 1 / -1; }
   .answers .choices { grid-template-columns: 1fr; }
   .questions li { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .questions li:has(.pick) { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; }
+  .questions li:has(.pick) .actions { grid-column: 2; }
   .question.linked { margin: -14px -14px 0; padding-bottom: 4px; }
   .actions { margin-left: -8px; }
   .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 16px 16px 20px; }

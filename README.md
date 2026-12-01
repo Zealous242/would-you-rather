@@ -92,7 +92,7 @@ Remove them before making the site public.
 ## Add or change questions
 
 - On the site: moderators use the **Moderate** link, at `/moderate/`. They can
-  add up to 20 questions at a time.
+  add up to 20 questions at a time, and delete several at once.
 - In Django's admin: run `manage.py createsuperuser`, then go to `/admin/`.
 - In the file: add to `game/data/questions.json` and re-run
   `manage.py load_questions --add-missing`. This also brings back bundled
