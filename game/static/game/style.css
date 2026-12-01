@@ -260,18 +260,21 @@ html:has(dialog[open]) { overflow: hidden; }
 
 /* Category picker */
 .picker-toggle { display: none; }
-.picker-head { display: flex; align-items: baseline; justify-content: space-between; }
+.picker-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 h2 { margin: 0; font-size: 1.1rem; color: var(--navy); }
-.link {
-  border: 0;
-  padding: 4px;
+.reset {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 2px solid var(--cobalt);
+  border-radius: 99px;
   background: none;
   color: var(--cobalt);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  font-size: .92rem;
+  font-weight: 700;
 }
-.hint { margin: 4px 0 12px; color: var(--slate); font-size: .9rem; min-height: 2.6em; }
+.reset:hover:enabled { background: var(--cobalt); color: var(--white); }
+.reset:disabled { border-color: var(--mist); color: var(--slate); opacity: .75; }
+.hint { margin: 8px 0 12px; color: var(--slate); font-size: .9rem; min-height: 2.6em; }
 .picker ul { list-style: none; margin: 0 -10px; padding: 0; }
 .category {
   position: relative;
@@ -441,9 +444,10 @@ kbd {
   .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 16px 16px 20px; }
   .picker-toggle {
     display: flex;
+    flex: 1;
     align-items: center;
     gap: 6px;
-    width: 100%;
+    min-width: 0;
     min-height: 48px;
     padding: 0 16px;
     border: 0;
@@ -455,6 +459,7 @@ kbd {
   }
   .picker-toggle::after {
     content: "";
+    flex: none;
     width: 9px;
     height: 9px;
     margin: -4px 4px 0 auto;
@@ -464,7 +469,11 @@ kbd {
   }
   .picker-toggle[aria-expanded=true]::after { margin-top: 5px; transform: rotate(-135deg); }
   .picker-body { display: none; padding: 16px 4px 0; }
-  .picker-toggle[aria-expanded=true] + .picker-body { display: block; }
+  .picker-head:has([aria-expanded=true]) + .picker-body { display: block; }
+  .picker-head h2 { display: none; }
+  .picker-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .reset { min-height: 48px; }
+  .reset:disabled { display: none; }
   .category { padding-block: 10px; }
   .hint { min-height: 0; }
   .options { grid-template: 1fr 1fr / 1fr; min-height: 56vh; min-height: 56svh; }

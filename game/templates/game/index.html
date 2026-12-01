@@ -12,16 +12,16 @@
     {% csrf_token %}
 
     <section class="picker" aria-label="Categories">
-      <button type="button" class="picker-toggle" id="picker-toggle"
-              aria-expanded="false" aria-controls="picker-body">
-        Categories: <span id="picker-summary">Any</span>
-      </button>
+      <div class="picker-head">
+        <h2>Categories</h2>
+        <button type="button" class="picker-toggle" id="picker-toggle"
+                aria-expanded="false" aria-controls="picker-body">
+          <span class="picker-label">Categories: <span id="picker-summary">Any</span></span>
+        </button>
+        <button type="button" class="reset" id="reset" aria-label="Reset categories" disabled>Reset</button>
+      </div>
       <div class="picker-body" id="picker-body">
-        <div class="picker-head">
-          <h2>Categories</h2>
-          <button type="button" class="link" id="clear" hidden>Clear</button>
-        </div>
-        <p class="hint" id="hint">None picked, so questions come from all of them.</p>
+        <p class="hint" id="hint" aria-live="polite">None picked, so questions come from all of them.</p>
         <ul>
           {% for category in categories %}
           <li>

@@ -120,7 +120,7 @@
   function updatePicker() {
     const count = selectedSlugs().length;
     const chosen = boxes.find((b) => b.checked);
-    $("clear").hidden = count === 0;
+    $("reset").disabled = count === 0;
     $("hint").textContent = count
       ? `Questions come from the ${count === 1 ? "category" : `${count} categories`} you picked.`
       : "None picked, so questions come from all of them.";
@@ -155,10 +155,12 @@
   }
 
   boxes.forEach((box) => box.addEventListener("change", selectionChanged));
-  $("clear").addEventListener("click", () => {
+  $("reset").addEventListener("click", () => {
     boxes.forEach((box) => { box.checked = false; });
     selectionChanged();
-    boxes[0].focus();
+    // Reset is now disabled, so move on to whichever control is on show.
+    const toggle = $("picker-toggle");
+    (toggle.offsetParent ? toggle : boxes[0]).focus();
   });
   options.forEach((option) =>
     option.addEventListener("click", () => choose(option.dataset.choice)));

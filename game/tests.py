@@ -185,3 +185,7 @@ class GameTests(TestCase):
         keys = set(Vote.objects.values_list("session_key", flat=True))
         self.assertEqual(len(keys), 2)
         self.assertNotIn("", keys)
+
+    def test_page_has_a_reset_button_for_categories(self):
+        page = self.client.get(reverse("game:index"), {"category": "food-drink"})
+        self.assertContains(page, 'id="reset" aria-label="Reset categories"', count=1)
