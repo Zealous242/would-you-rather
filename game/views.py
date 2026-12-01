@@ -11,6 +11,12 @@ from .models import Category, Question, Vote
 SEEN_KEY = "seen_questions"
 
 
+def answered_count(user):
+    """How many questions an account has answered, or None for guests."""
+    return user.votes.count() if user.is_authenticated else None
+
+
+@never_cache
 @require_GET
 def index(request):
     categories = Category.objects.annotate(
@@ -22,6 +28,7 @@ def index(request):
         {
             "categories": categories,
             "selected": set(request.GET.getlist("category")),
+            "answered": answered_count(request.user) or 0,
         },
     )
 
@@ -53,6 +60,11 @@ def next_question(request):
         unseen = (pool - {seen[-1]}) or pool
         seen = [pk for pk in seen if pk not in pool]
 
+    if request.user.is_authenticated:
+        # Accounts carry on where they left off, even in a new session.
+        answered = request.user.votes.values_list("question_id", flat=True)
+        unseen = unseen.difference(answered) or unseen
+
     pk = random.choice(list(unseen))
     request.session[SEEN_KEY] = seen + [pk]
 
@@ -78,13 +90,22 @@ def vote(request, pk):
         return JsonResponse({"error": "Choice must be 'a' or 'b'."}, status=400)
 
     question = get_object_or_404(Question, pk=pk, is_active=True)
-    if not request.session.session_key:
-        # Store something so the session, and its one vote, persists.
-        request.session.setdefault(SEEN_KEY, [])
-        request.session.save()
+    if request.user.is_authenticated:
+        voter = {"user": request.user}
+    else:
+        if not request.session.session_key:
+            # Store something so the session, and its one vote, persists.
+            request.session.setdefault(SEEN_KEY, [])
+            request.session.save()
+        voter = {"user": None, "session_key": request.session.session_key}
+
     Vote.objects.update_or_create(
-        question=question,
-        session_key=request.session.session_key,
-        defaults={"choice": choice},
+        question=question, **voter, defaults={"choice": choice}
     )
-    return JsonResponse({"choice": choice, **question.results()})
+    return JsonResponse(
+        {
+            "choice": choice,
+            "answered": answered_count(request.user),
+            **question.results(),
+        }
+    )

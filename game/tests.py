@@ -72,7 +72,14 @@ class GameTests(TestCase):
         self.cast(question, "a", Client())
         data = self.cast(question, "b", Client()).json()
         self.assertEqual(
-            data, {"choice": "b", "total": 3, "percent_a": 67, "percent_b": 33}
+            data,
+            {
+                "choice": "b",
+                "answered": None,
+                "total": 3,
+                "percent_a": 67,
+                "percent_b": 33,
+            },
         )
 
     def test_voting_again_moves_the_vote(self):

@@ -8,6 +8,7 @@ categories, or none to get random questions from all of them.
 ```powershell
 py -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env   # then set the key, see Settings below
 .venv\Scripts\python.exe manage.py migrate
 .venv\Scripts\python.exe manage.py load_questions
 .venv\Scripts\python.exe manage.py runserver
@@ -23,7 +24,21 @@ Copy `.env.example` to `.env`, then set `DJANGO_SECRET_KEY` to the output of:
 .venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(50))"
 ```
 
-Without a `.env`, the game runs with development defaults.
+Debug mode is automatic. It is on for `manage.py runserver` and off when the
+site is deployed behind a web server such as Gunicorn, so never use
+`runserver` to host the public site.
+
+When deploying, set `DJANGO_SECRET_KEY` and `DJANGO_ALLOWED_HOSTS` on the host
+and serve the static files, which Django only does itself in debug mode.
+
+## Accounts
+
+Anyone can play as a guest. Players who register keep their answers and total
+across devices, and answers given as a guest move to the account on login.
+There is no email address on accounts, so a forgotten password has to be reset
+with `manage.py changepassword <username>` or in `/admin/`.
+
+After updating the code, run `manage.py migrate` to update the database.
 
 ## Add or change questions
 

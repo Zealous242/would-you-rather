@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from django.db.models import Count, Q
 
@@ -57,7 +58,15 @@ class Vote(models.Model):
     question = models.ForeignKey(
         Question, on_delete=models.CASCADE, related_name="votes"
     )
-    session_key = models.CharField(max_length=40)
+    # A vote belongs to an account, or to a guest's session, never both.
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="votes",
+        null=True,
+        blank=True,
+    )
+    session_key = models.CharField(max_length=40, blank=True)
     choice = models.CharField(max_length=1, choices=Choice.choices)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -65,8 +74,13 @@ class Vote(models.Model):
         constraints = [
             # One vote per player per question; answering again moves the vote.
             models.UniqueConstraint(
-                fields=["question", "session_key"], name="one_vote_per_session"
-            )
+                fields=["question", "session_key"],
+                condition=Q(user__isnull=True),
+                name="one_vote_per_guest_session",
+            ),
+            models.UniqueConstraint(
+                fields=["question", "user"], name="one_vote_per_user"
+            ),
         ]
 
     def __str__(self):

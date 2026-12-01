@@ -6,12 +6,13 @@
   const boxes = [...document.querySelectorAll("input[name=category]")];
   const next = $("next");
   const status = $("status");
-  const csrf = game.querySelector("[name=csrfmiddlewaretoken]").value;
+  // Read for each vote, because logging in from another tab changes it.
+  const csrf = () => document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)?.[1] ?? "";
 
   let question = null; // the question on screen
   let state = "loading"; // loading | asking | voting | answered | error
   let loading = null; // AbortController for the request in flight
-  let answered = 0;
+  let answered = Number($("answered").textContent);
 
   const selectedSlugs = () => boxes.filter((b) => b.checked).map((b) => b.value);
 
@@ -76,7 +77,7 @@
         game.dataset.voteUrl.replace("/0/", `/${question.id}/`),
         {
           method: "POST",
-          headers: { "X-CSRFToken": csrf },
+          headers: { "X-CSRFToken": csrf() },
           body: new URLSearchParams({ choice }),
         },
       );
@@ -95,7 +96,7 @@
       option.style.setProperty("--level", `${percent}%`);
       option.classList.toggle("chosen", option.dataset.choice === result.choice);
     });
-    answered += 1;
+    answered = result.answered ?? answered + 1;
     $("answered").textContent = answered;
     setState("answered");
     const agree = result[`percent_${result.choice}`];
@@ -120,8 +121,20 @@
       : `${count} picked`;
   }
 
+  // Keep the chosen categories when logging in, registering or logging out.
+  function updateAccountLinks() {
+    const search = query();
+    const back = location.pathname + (search ? `?${search}` : "");
+    document.querySelectorAll("a[data-keep-page]").forEach((link) => {
+      link.search = new URLSearchParams({ next: back });
+    });
+    const logout = document.querySelector(".logout [name=next]");
+    if (logout) logout.value = back;
+  }
+
   function selectionChanged() {
     updatePicker();
+    updateAccountLinks();
     const search = query();
     history.replaceState(null, "", search ? `?${search}` : location.pathname);
     // Once a choice is made, the new selection applies from the next question.
@@ -155,5 +168,6 @@
   });
 
   updatePicker();
+  updateAccountLinks();
   loadQuestion();
 })();

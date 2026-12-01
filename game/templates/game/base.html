@@ -1,0 +1,36 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Pick a side, then see how everyone else chose.">
+  <meta name="theme-color" content="#0b2a6b">
+  <title>{% block title %}Would You Rather{% endblock %}</title>
+  <link rel="icon" href="{% static 'game/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'game/style.css' %}">
+  {% block scripts %}{% endblock %}
+</head>
+<body>
+  <header class="masthead">
+    {% block brand %}<p class="brand"><a href="{% url 'game:index' %}">Would you rather<span>&hellip;</span></a></p>{% endblock %}
+    <div class="account">
+      {% block tally %}{% endblock %}
+      {% block account %}
+      {% if user.is_authenticated %}
+      <span class="name" title="Logged in as {{ user.username }}">{{ user.username }}</span>
+      <form class="logout" method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{% url 'game:index' %}">
+        <button type="submit">Log out</button>
+      </form>
+      {% else %}
+      <a data-keep-page href="{% url 'accounts:login' %}">Log in</a>
+      <a data-keep-page class="primary" href="{% url 'accounts:register' %}">Register</a>
+      {% endif %}
+      {% endblock %}
+    </div>
+  </header>
+
+{% block content %}{% endblock %}
+</body>
+</html>

@@ -1,22 +1,13 @@
+{% extends "game/base.html" %}
 {% load static %}
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Pick a side, then see how everyone else chose.">
-  <meta name="theme-color" content="#0b2a6b">
-  <title>Would You Rather</title>
-  <link rel="icon" href="{% static 'game/favicon.svg' %}" type="image/svg+xml">
-  <link rel="stylesheet" href="{% static 'game/style.css' %}">
-  <script src="{% static 'game/game.js' %}" defer></script>
-</head>
-<body>
-  <header class="masthead">
-    <h1>Would you rather<span>&hellip;</span></h1>
-    <p class="tally"><strong id="answered">0</strong> answered</p>
-  </header>
 
+{% block scripts %}<script src="{% static 'game/game.js' %}" defer></script>{% endblock %}
+
+{% block brand %}<h1 class="brand">Would you rather<span>&hellip;</span></h1>{% endblock %}
+
+{% block tally %}<p class="tally"><strong id="answered">{{ answered }}</strong> answered</p>{% endblock %}
+
+{% block content %}
   <main class="layout" id="game"
         data-question-url="{% url 'game:next_question' %}"
         data-vote-url="{% url 'game:vote' 0 %}">
@@ -74,5 +65,4 @@
       <noscript><p>This game needs JavaScript. Turn it on and reload the page.</p></noscript>
     </section>
   </main>
-</body>
-</html>
+{% endblock %}

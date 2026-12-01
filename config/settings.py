@@ -11,10 +11,13 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 import os
+import sys
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
+
+from .environment import is_local
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -23,14 +26,15 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Values come from .env (see .env.example). Real environment variables win.
 load_dotenv(BASE_DIR / '.env')
 
-# Local development works without a .env file. In production, set:
-#   DJANGO_DEBUG=0, DJANGO_SECRET_KEY, DJANGO_ALLOWED_HOSTS (comma-separated)
-DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
+# Automatic: True for the local development server, False when deployed.
+DEBUG = is_local(sys.argv)
+
+# When deployed, set DJANGO_SECRET_KEY and DJANGO_ALLOWED_HOSTS (comma-separated).
 
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '')
 if not SECRET_KEY:
     if not DEBUG:
-        raise ImproperlyConfigured('Set DJANGO_SECRET_KEY when DJANGO_DEBUG is 0.')
+        raise ImproperlyConfigured('Set DJANGO_SECRET_KEY, for example in .env.')
     SECRET_KEY = 'django-insecure-local-development-only'
 
 ALLOWED_HOSTS = [h for h in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',') if h]
@@ -46,6 +50,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'game',
+    'accounts',
 ]
 
 MIDDLEWARE = [
@@ -106,6 +111,17 @@ AUTH_PASSWORD_VALIDATORS = [
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
 ]
+
+
+# Accounts
+
+LOGIN_URL = 'accounts:login'
+LOGIN_REDIRECT_URL = 'game:index'
+LOGOUT_REDIRECT_URL = 'game:index'
+
+# In production, only send login cookies over HTTPS.
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
 
 
 # Internationalization
