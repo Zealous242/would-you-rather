@@ -124,6 +124,13 @@ class CategoryAdd(CategoryView, SuccessMessageMixin, CreateView):
     success_message = "Category added. Now add some questions to it."
 
 
+class CategoryEdit(CategoryView, SuccessMessageMixin, UpdateView):
+    permission_required = "game.change_category"
+    form_class = CategoryForm
+    template_name = "moderation/category_form.html"
+    success_message = "Category updated."
+
+
 class CategoryDelete(CategoryView, SuccessMessageMixin, DeleteView):
     # This deletes the category's questions as well, so it needs both.
     permission_required = ["game.delete_category", "game.delete_question"]

@@ -55,7 +55,7 @@ After updating the code, run `manage.py migrate` to update the database.
 ## Moderators
 
 Everyone who registers is a normal player. Moderators can also add, edit, hide
-and delete questions, and add and delete categories, at `/moderate/`. They
+and delete questions, and add, edit and delete categories, at `/moderate/`. They
 can't open `/admin/`. Deleting a category deletes its questions and their
 votes. To make a registered player a moderator, or undo it:
 

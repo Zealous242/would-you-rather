@@ -23,6 +23,7 @@ class CategoryTests(TestCase):
         call_command("moderator", "mod", stdout=StringIO())
         cls.category = Category.objects.get(slug="food-drink")
         cls.delete = reverse("moderation:category_delete", args=[cls.category.pk])
+        cls.edit = reverse("moderation:category_edit", args=[cls.category.pk])
 
     def setUp(self):
         self.client.force_login(self.moderator)
@@ -36,7 +37,7 @@ class CategoryTests(TestCase):
     def test_only_moderators_get_in(self):
         player = Client()
         player.force_login(self.player)
-        for url in (LIST, ADD, self.delete):
+        for url in (LIST, ADD, self.edit, self.delete):
             for method in ("get", "post"):
                 self.assertRedirects(
                     getattr(Client(), method)(url),
@@ -119,6 +120,61 @@ class CategoryTests(TestCase):
     def test_names_are_escaped(self):
         self.add("<b>Bold</b>")
         self.assertNotContains(self.client.get(LIST), "<b>Bold")
+
+    # Editing
+
+    def test_edit(self):
+        data = {"name": "Eating & Drinking", "description": "Tasty or terrible"}
+        page = self.client.get(self.edit)
+        self.assertContains(page, 'value="Food &amp; Drink"')
+        page = self.client.post(self.edit, data, follow=True)
+        self.assertRedirects(page, LIST)
+        self.assertContains(page, "Category updated.")
+        old_order = self.category.order
+        self.category.refresh_from_db()
+        self.assertEqual(self.category.name, "Eating & Drinking")
+        self.assertEqual(self.category.description, "Tasty or terrible")
+        # Links to it and its place in the list don't change.
+        self.assertEqual(self.category.slug, "food-drink")
+        self.assertEqual(self.category.order, old_order)
+        self.assertEqual(self.category.questions.count(), 20)
+        home = self.client.get(reverse("game:index"), {"category": "food-drink"})
+        self.assertContains(home, "Eating &amp; Drinking")
+        self.assertContains(home, " checked>", count=1)
+
+    def test_edit_can_keep_or_recapitalise_the_name(self):
+        for name in ("Food & Drink", "FOOD & DRINK"):
+            response = self.client.post(self.edit, {"name": name, "description": ""})
+            self.assertRedirects(response, LIST)
+        self.category.refresh_from_db()
+        self.assertEqual(self.category.name, "FOOD & DRINK")
+
+    def test_edit_rejects_invalid_names(self):
+        for name in ("", "money & wealth", "x" * 81):
+            with self.subTest(name):
+                page = self.client.post(self.edit, {"name": name, "description": ""})
+                self.assertContains(page, "errorlist", count=1)
+        self.category.refresh_from_db()
+        self.assertEqual(self.category.name, "Food & Drink")
+
+    def test_edit_cannot_change_the_slug_or_order(self):
+        data = {"name": "New", "description": "", "slug": "hacked", "order": 99}
+        self.client.post(self.edit, data)
+        self.category.refresh_from_db()
+        self.assertEqual(self.category.slug, "food-drink")
+        self.assertNotEqual(self.category.order, 99)
+
+    def test_editing_a_deleted_category_is_not_found(self):
+        self.category.delete()
+        self.assertEqual(self.client.get(self.edit).status_code, 404)
+
+    def test_editing_keeps_the_old_name_in_players_history(self):
+        question = self.category.questions.first()
+        self.client.post(reverse("game:vote", args=[question.pk]), {"choice": "a"})
+        self.client.post(self.edit, {"name": "Eating", "description": ""})
+        session = self.moderator.play_sessions.get()
+        page = self.client.get(reverse("history:detail", args=[session.pk]))
+        self.assertContains(page, "Food &amp; Drink")
 
     # Deleting
 

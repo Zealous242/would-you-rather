@@ -29,6 +29,7 @@
       </div>
       <div class="actions">
         {% if perms.game.add_question %}<a data-modal="change-dialog" href="{% url 'moderation:add' %}?category={{ category.slug }}&amp;next={{ request.path|urlencode:'' }}" aria-label="Add question to {{ category.name }}">Add question</a>{% endif %}
+        {% if perms.game.change_category %}<a data-modal="change-dialog" href="{% url 'moderation:category_edit' category.pk %}" aria-label="Edit category: {{ category.name }}">Edit</a>{% endif %}
         {% if perms.game.delete_category %}<a class="danger" data-modal="change-dialog" href="{% url 'moderation:category_delete' category.pk %}" aria-label="Delete category: {{ category.name }}">Delete</a>{% endif %}
       </div>
     </li>

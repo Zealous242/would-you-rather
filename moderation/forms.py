@@ -44,12 +44,18 @@ class CategoryForm(forms.ModelForm):
 
     def clean_name(self):
         name = self.cleaned_data["name"]
-        if Category.objects.filter(name__iexact=name).exists():
+        taken = Category.objects.filter(name__iexact=name)
+        if taken.exclude(pk=self.instance.pk).exists():
             raise forms.ValidationError("There is already a category with that name.")
         return name
 
     def save(self, commit=True):
-        """Give it a unique web address, and put it last in the list."""
+        """Give a new category a unique web address and the last place in the list.
+
+        Both stay the same when it's edited, so links to it keep working.
+        """
+        if self.instance.pk:
+            return super().save(commit)
         base = slugify(self.instance.name)[:70] or "category"
         slug, number = base, 2
         while Category.objects.filter(slug=slug).exists():

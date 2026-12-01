@@ -8,6 +8,7 @@ PERMISSIONS = [
     "delete_question",
     "view_category",
     "add_category",
+    "change_category",
     "delete_category",
 ]
 
