@@ -24,7 +24,14 @@ class GameTests(TestCase):
     def test_bank_has_ten_categories_and_reload_adds_nothing(self):
         self.assertEqual(Category.objects.count(), 10)
         self.assertEqual(Question.objects.count(), 200)
+        call_command("load_questions", "--add-missing", stdout=StringIO())
+        self.assertEqual(Question.objects.count(), 200)
+
+    def test_reload_only_restores_deleted_questions_when_asked(self):
+        Question.objects.first().delete()
         call_command("load_questions", stdout=StringIO())
+        self.assertEqual(Question.objects.count(), 199)
+        call_command("load_questions", "--add-missing", stdout=StringIO())
         self.assertEqual(Question.objects.count(), 200)
 
     def test_index_lists_every_category(self):

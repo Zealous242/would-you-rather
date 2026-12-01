@@ -1,0 +1,68 @@
+{% extends "game/base.html" %}
+
+{% block title %}Moderate questions | Would You Rather{% endblock %}
+
+{% block content %}
+<main class="moderate">
+  <div class="moderate-head">
+    <h1>Moderate questions</h1>
+    <a class="button" href="{% url 'moderation:add' %}?next={{ request.get_full_path|urlencode:'' }}">Add question</a>
+  </div>
+
+  {% if messages %}
+  <div role="status">{% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}</div>
+  {% endif %}
+
+  <form class="filters" method="get" role="search">
+    <div class="field">
+      <label for="filter-q">Search</label>
+      <input type="search" id="filter-q" name="q" value="{{ request.GET.q }}">
+    </div>
+    <div class="field">
+      <label for="filter-category">Category</label>
+      <select id="filter-category" name="category">
+        <option value="">All categories</option>
+        {% for category in categories %}
+        <option value="{{ category.slug }}"{% if category.slug == request.GET.category %} selected{% endif %}>{{ category.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="filter-status">Status</label>
+      <select id="filter-status" name="status">
+        <option value="">Any status</option>
+        <option value="shown"{% if request.GET.status == "shown" %} selected{% endif %}>Shown only</option>
+        <option value="hidden"{% if request.GET.status == "hidden" %} selected{% endif %}>Hidden only</option>
+      </select>
+    </div>
+    <button class="button outline" type="submit">Filter</button>
+  </form>
+
+  <p class="count">{{ paginator.count }} question{{ paginator.count|pluralize }}{% if request.GET.q or request.GET.category or request.GET.status %} found. <a href="{% url 'moderation:list' %}">Clear filters</a>{% endif %}</p>
+
+  <ul class="questions">
+    {% for question in page_obj %}
+    <li{% if not question.is_active %} class="is-hidden"{% endif %}>
+      <div class="question">
+        <p class="pair">{{ question.option_a }} <em>or</em> {{ question.option_b }}</p>
+        <p class="meta">{{ question.category.name }} &middot; {{ question.vote_count }} vote{{ question.vote_count|pluralize }}{% if not question.is_active %} &middot; <strong>Hidden</strong>{% endif %}</p>
+      </div>
+      <div class="actions">
+        <a href="{% url 'moderation:edit' question.pk %}?next={{ request.get_full_path|urlencode:'' }}" aria-label="Edit: {{ question }}">Edit</a>
+        <a class="danger" href="{% url 'moderation:delete' question.pk %}?next={{ request.get_full_path|urlencode:'' }}" aria-label="Delete: {{ question }}">Delete</a>
+      </div>
+    </li>
+    {% empty %}
+    <li>No questions match. Try a different search, or clear the filters.</li>
+    {% endfor %}
+  </ul>
+
+  {% if is_paginated %}
+  <nav class="pages" aria-label="Pages">
+    {% if page_obj.has_previous %}<a href="{% querystring page=page_obj.previous_page_number %}">Previous</a>{% endif %}
+    <span>Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="{% querystring page=page_obj.next_page_number %}">Next</a>{% endif %}
+  </nav>
+  {% endif %}
+</main>
+{% endblock %}

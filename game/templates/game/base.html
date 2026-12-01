@@ -17,6 +17,7 @@
       {% block tally %}{% endblock %}
       {% block account %}
       {% if user.is_authenticated %}
+      {% if perms.game.view_question %}<a href="{% url 'moderation:list' %}">Moderate</a>{% endif %}
       <span class="name" title="Logged in as {{ user.username }}">{{ user.username }}</span>
       <form class="logout" method="post" action="{% url 'accounts:logout' %}">
         {% csrf_token %}

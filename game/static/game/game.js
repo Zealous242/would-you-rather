@@ -10,7 +10,7 @@
   const csrf = () => document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)?.[1] ?? "";
 
   let question = null; // the question on screen
-  let state = "loading"; // loading | asking | voting | answered | error
+  let state = "loading"; // loading | asking | voting | answered | gone | error
   let loading = null; // AbortController for the request in flight
   let resumed = false; // whether the saved question has been restored yet
 
@@ -27,7 +27,7 @@
     options.forEach((o) => { o.disabled = value !== "asking"; });
     next.disabled = value === "loading" || value === "voting";
     next.textContent =
-      value === "answered" ? "Next question" : value === "error" ? "Try again" : "Skip";
+      value === "answered" || value === "gone" ? "Next question" : value === "error" ? "Try again" : "Skip";
     optionsBox.classList.toggle("answered", value === "answered");
     optionsBox.classList.toggle("loading", value === "loading");
   }
@@ -85,6 +85,12 @@
           body: new URLSearchParams({ choice }),
         },
       );
+      if (response.status === 404) {
+        // A moderator removed it while it was on screen.
+        setState("gone");
+        status.textContent = "This question has been removed. Go to the next one.";
+        return;
+      }
       if (!response.ok) throw new Error(response.statusText);
       showResult(await response.json());
       next.focus({ preventScroll: true });

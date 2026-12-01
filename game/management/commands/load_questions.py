@@ -10,10 +10,22 @@ DATA_FILE = Path(__file__).resolve().parents[2] / "data" / "questions.json"
 
 
 class Command(BaseCommand):
-    help = "Load the bundled questions. Safe to re-run: adds only what is missing."
+    help = (
+        "Load the bundled questions into an empty game. Use --add-missing to add "
+        "new ones later; this also brings back any that moderators have deleted."
+    )
+
+    def add_arguments(self, parser):
+        parser.add_argument("--add-missing", action="store_true")
 
     @transaction.atomic
     def handle(self, *args, **options):
+        if Question.objects.exists() and not options["add_missing"]:
+            self.stdout.write(
+                "The game already has questions, so nothing was changed. "
+                "Use --add-missing to add any that are missing."
+            )
+            return
         created_count = 0
         data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
         for order, entry in enumerate(data):

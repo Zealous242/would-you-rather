@@ -1,0 +1,19 @@
+{% extends "game/base.html" %}
+
+{% block title %}Delete question | Would You Rather{% endblock %}
+
+{% block content %}
+<main class="auth">
+  <h1>Delete this question?</h1>
+  <p class="pair">{{ object.option_a }} <em>or</em> {{ object.option_b }}</p>
+  {% with votes=object.votes.count %}
+  <p class="lead">{% if votes %}Its {{ votes }} vote{{ votes|pluralize }} will be deleted too. {% endif %}This can't be undone. To keep it but take it out of the game, <a href="{% url 'moderation:edit' object.pk %}{% if next %}?next={{ next|urlencode:'' }}{% endif %}">edit it</a> and untick &ldquo;Show this question in the game&rdquo;.</p>
+  {% endwith %}
+  <form method="post">
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <button class="submit danger" type="submit">Delete question</button>
+  </form>
+  <p class="switch"><a href="{% if next %}{{ next }}{% else %}{% url 'moderation:list' %}{% endif %}">Cancel</a></p>
+</main>
+{% endblock %}

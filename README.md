@@ -46,12 +46,27 @@ with `manage.py changepassword <username>` or in `/admin/`.
 
 After updating the code, run `manage.py migrate` to update the database.
 
+## Moderators
+
+Everyone who registers is a normal player. Moderators can also add, edit, hide
+and delete questions at `/moderate/`, but can't open `/admin/`. To make a
+registered player a moderator, or undo it:
+
+```powershell
+.venv\Scripts\python.exe manage.py moderator <username>
+.venv\Scripts\python.exe manage.py moderator <username> --remove
+```
+
+Superusers can do the same in `/admin/` by changing a user's groups. The
+Moderators group is created when you run `manage.py migrate`.
+
 ## Add or change questions
 
-- In the browser: run `manage.py createsuperuser`, then go to `/admin/`.
+- On the site: moderators use the **Moderate** link, at `/moderate/`.
+- In Django's admin: run `manage.py createsuperuser`, then go to `/admin/`.
 - In the file: add to `game/data/questions.json` and re-run
-  `manage.py load_questions`, which adds only what is missing. Rewording a
-  question in the file adds a new one, so edit existing wording in the admin.
+  `manage.py load_questions --add-missing`. This also brings back bundled
+  questions that were deleted or reworded on the site.
 
 ## Test
 

@@ -1,0 +1,11 @@
+{% extends "game/base.html" %}
+
+{% block title %}Not allowed | Would You Rather{% endblock %}
+
+{% block content %}
+<main class="auth">
+  <h1>You can't open this page</h1>
+  <p class="lead">It's only for moderators. If you need access, ask the site owner.</p>
+  <p><a href="{% url 'game:index' %}">Back to the game</a></p>
+</main>
+{% endblock %}

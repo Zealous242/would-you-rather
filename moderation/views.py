@@ -1,0 +1,79 @@
+from django.contrib.auth.mixins import PermissionRequiredMixin
+from django.contrib.auth.views import RedirectURLMixin
+from django.contrib.messages.views import SuccessMessageMixin
+from django.db.models import Count, Q
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import never_cache
+from django.views.generic import CreateView, DeleteView, ListView, UpdateView
+
+from game.models import Category, Question
+
+from .forms import QuestionForm
+
+
+@method_decorator(never_cache, name="dispatch")
+class ModeratorView(PermissionRequiredMixin):
+    """Guests are sent to log in; other registered users get a 403 page."""
+
+    model = Question
+
+
+class QuestionChange(ModeratorView, RedirectURLMixin, SuccessMessageMixin):
+    """A form that returns to the same spot in the list it was opened from."""
+
+    next_page = "moderation:list"
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(next=self.get_redirect_url(), **kwargs)
+
+
+class QuestionList(ModeratorView, ListView):
+    permission_required = "game.view_question"
+    template_name = "moderation/list.html"
+    paginate_by = 25
+
+    def get_queryset(self):
+        questions = (
+            Question.objects.select_related("category")
+            .annotate(vote_count=Count("votes"))
+            .order_by("category__order", "category__name", "pk")
+        )
+        params = self.request.GET
+        if text := params.get("q", "").strip():
+            questions = questions.filter(
+                Q(option_a__icontains=text) | Q(option_b__icontains=text)
+            )
+        if slug := params.get("category"):
+            questions = questions.filter(category__slug=slug)
+        if params.get("status") in ("shown", "hidden"):
+            questions = questions.filter(is_active=params["status"] == "shown")
+        return questions
+
+    def paginate_queryset(self, queryset, page_size):
+        # Show the nearest page if the one asked for has gone, e.g. after a delete.
+        paginator = self.get_paginator(queryset, page_size)
+        page = paginator.get_page(self.request.GET.get("page"))
+        return paginator, page, page.object_list, page.has_other_pages()
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(categories=Category.objects.all(), **kwargs)
+
+
+class QuestionAdd(QuestionChange, CreateView):
+    permission_required = "game.add_question"
+    form_class = QuestionForm
+    template_name = "moderation/form.html"
+    success_message = "Question added."
+
+
+class QuestionEdit(QuestionChange, UpdateView):
+    permission_required = "game.change_question"
+    form_class = QuestionForm
+    template_name = "moderation/form.html"
+    success_message = "Question updated."
+
+
+class QuestionDelete(QuestionChange, DeleteView):
+    permission_required = "game.delete_question"
+    template_name = "moderation/delete.html"
+    success_message = "Question deleted."
