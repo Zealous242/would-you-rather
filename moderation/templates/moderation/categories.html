@@ -2,7 +2,8 @@
 {% load static %}
 
 {% block title %}Moderate categories | Would You Rather{% endblock %}
-{% block scripts %}<script src="{% static 'moderation/modal.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% static 'moderation/modal.js' %}" defer></script>
+  <script src="{% static 'history/time.js' %}" defer></script>{% endblock %}
 
 {% block content %}
 <main class="moderate">
@@ -16,7 +17,32 @@
   <div role="status">{% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}</div>
   {% endif %}
 
-  <p class="count">{{ categories|length }} categor{{ categories|length|pluralize:"y,ies" }}</p>
+  <form class="filters" method="get" role="search">
+    <div class="field">
+      <label for="filter-q">Search</label>
+      <input type="search" id="filter-q" name="q" value="{{ request.GET.q }}">
+    </div>
+    <div class="field">
+      <label for="filter-sort">Sort by</label>
+      <select id="filter-sort" name="sort">
+        {% for value, label in sorts %}
+        <option value="{{ value }}"{% if value == request.GET.sort %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="filter-status">Show</label>
+      <select id="filter-status" name="status">
+        <option value="">All categories</option>
+        {% for value, label in statuses %}
+        <option value="{{ value }}"{% if value == request.GET.status %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="button outline" type="submit">Apply</button>
+  </form>
+
+  <p class="count">{{ categories|length }} categor{{ categories|length|pluralize:"y,ies" }}{% if request.GET.q or request.GET.status or request.GET.sort %}. <a href="{% url 'moderation:categories' %}">Clear sorting and filters</a>{% endif %}</p>
 
   <ul class="questions">
     {% for category in categories %}
@@ -24,17 +50,17 @@
       <div class="question">
         <p class="pair">{{ category.name }}</p>
         <p class="meta">
-          {% if category.description %}{{ category.description }} &middot; {% endif %}<a href="{% url 'moderation:list' %}?category={{ category.slug }}">{{ category.question_count }} question{{ category.question_count|pluralize }}</a>{% if not category.shown_count %} &middot; <strong>Not in the game until it has a question to show</strong>{% endif %}
+          {% if category.description %}{{ category.description }} &middot; {% endif %}<a href="{% url 'moderation:list' %}?category={{ category.slug }}">{{ category.question_count }} question{{ category.question_count|pluralize }}</a>{% if category.hidden_count %} ({{ category.hidden_count }} hidden){% endif %} &middot; {{ category.vote_count }} vote{{ category.vote_count|pluralize }}{% if category.created_at %} &middot; Added <time datetime="{{ category.created_at|date:'c' }}" data-show="day">{{ category.created_at|date:'j M Y' }}</time>{% endif %}{% if not category.shown_count %} &middot; <strong>Not in the game until it has a question to show</strong>{% endif %}
         </p>
       </div>
       <div class="actions">
-        {% if perms.game.add_question %}<a data-modal="change-dialog" href="{% url 'moderation:add' %}?category={{ category.slug }}&amp;next={{ request.path|urlencode:'' }}" aria-label="Add question to {{ category.name }}">Add question</a>{% endif %}
+        {% if perms.game.add_question %}<a data-modal="change-dialog" href="{% url 'moderation:add' %}?category={{ category.slug }}&amp;next={{ request.get_full_path|urlencode:'' }}" aria-label="Add question to {{ category.name }}">Add question</a>{% endif %}
         {% if perms.game.change_category %}<a data-modal="change-dialog" href="{% url 'moderation:category_edit' category.pk %}" aria-label="Edit category: {{ category.name }}">Edit</a>{% endif %}
         {% if perms.game.delete_category %}<a class="danger" data-modal="change-dialog" href="{% url 'moderation:category_delete' category.pk %}" aria-label="Delete category: {{ category.name }}">Delete</a>{% endif %}
       </div>
     </li>
     {% empty %}
-    <li>There are no categories. Add one to start building the game.</li>
+    <li>{% if request.GET.q or request.GET.status %}No categories match. Try a different search, or clear the filters.{% else %}There are no categories. Add one to start building the game.{% endif %}</li>
     {% endfor %}
   </ul>
 </main>

@@ -1,3 +1,4 @@
+from datetime import timedelta
 from io import StringIO
 
 from django.contrib.auth import get_user_model
@@ -5,8 +6,11 @@ from django.contrib.auth.models import Permission
 from django.core.management import call_command
 from django.test import Client, TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from game.models import Category, Question, Vote
+
+from .sorting import SORTS
 
 User = get_user_model()
 LIST = reverse("moderation:categories")
@@ -224,3 +228,116 @@ class CategoryTests(TestCase):
         response = self.client.get(reverse("game:next_question"))
         self.assertEqual(response.status_code, 404)
         self.assertContains(self.client.get(LIST), "There are no categories")
+
+
+class CategorySortingTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.moderator = User.objects.create_user("mod")
+        call_command("moderator", "mod", stdout=StringIO())
+        now = timezone.now()
+        # name: (place in the game, days old, shown questions, hidden, votes)
+        for name, (order, age, shown, hidden, votes) in {
+            "banana": (0, None, 2, 0, 5),
+            "Apple": (1, None, 0, 3, 0),
+            "cherry": (2, 1, 5, 1, 1),
+            "Date": (3, 4, 0, 0, 0),
+        }.items():
+            category = Category.objects.create(
+                name=name, slug=name.lower(), order=order, description=f"About {name}"
+            )
+            Category.objects.filter(pk=category.pk).update(
+                created_at=now - timedelta(days=age) if age else None
+            )
+            questions = [
+                Question.objects.create(
+                    category=category, option_a=f"a{i}", option_b="b", is_active=i < shown
+                )
+                for i in range(shown + hidden)
+            ]
+            for i in range(votes):
+                Vote.objects.create(
+                    question=questions[i % len(questions)],
+                    session_key=f"guest{i}",
+                    choice="a",
+                )
+
+    def setUp(self):
+        self.client.force_login(self.moderator)
+
+    def names(self, **params):
+        page = self.client.get(LIST, params)
+        return [c.name for c in page.context["categories"]]
+
+    def test_every_sort(self):
+        expected = {
+            "game": ["banana", "Apple", "cherry", "Date"],
+            "name": ["Apple", "banana", "cherry", "Date"],
+            "-name": ["Date", "cherry", "banana", "Apple"],
+            "-created": ["cherry", "Date", "Apple", "banana"],
+            "created": ["banana", "Apple", "Date", "cherry"],
+            "-questions": ["cherry", "Apple", "banana", "Date"],
+            "questions": ["Date", "banana", "Apple", "cherry"],
+            "-hidden": ["Apple", "cherry", "banana", "Date"],
+            "-votes": ["banana", "cherry", "Apple", "Date"],
+            "votes": ["Apple", "Date", "cherry", "banana"],
+        }
+        self.assertEqual(set(expected), set(SORTS))
+        for sort, names in expected.items():
+            with self.subTest(sort):
+                self.assertEqual(self.names(sort=sort), names)
+
+    def test_default_and_unknown_sorts_use_game_order(self):
+        for params in ({}, {"sort": "nonsense"}, {"sort": ""}):
+            self.assertEqual(self.names(**params), ["banana", "Apple", "cherry", "Date"])
+
+    def test_status_filters(self):
+        self.assertEqual(self.names(status="shown"), ["banana", "cherry"])
+        self.assertEqual(self.names(status="empty"), ["Apple", "Date"])
+        self.assertEqual(self.names(status="hidden"), ["Apple", "cherry"])
+        self.assertEqual(len(self.names(status="nonsense")), 4)
+
+    def test_search_covers_names_and_descriptions(self):
+        self.assertEqual(self.names(q="APPLE"), ["Apple"])
+        self.assertEqual(self.names(q="about c"), ["cherry"])
+        self.assertContains(
+            self.client.get(LIST, {"q": "zzz"}), "No categories match"
+        )
+
+    def test_search_filter_and_sort_combine(self):
+        self.assertEqual(
+            self.names(q="about", status="hidden", sort="-name"), ["cherry", "Apple"]
+        )
+
+    def test_totals_are_not_multiplied_by_each_other(self):
+        page = self.client.get(LIST)
+        cherry = page.context["categories"].get(name="cherry")
+        self.assertEqual(
+            (cherry.question_count, cherry.shown_count, cherry.hidden_count),
+            (6, 5, 1),
+        )
+        self.assertEqual(cherry.vote_count, 1)
+
+    def test_page_keeps_the_choices(self):
+        page = self.client.get(LIST, {"sort": "-votes", "status": "shown", "q": "an"})
+        self.assertContains(page, '<option value="-votes" selected>')
+        self.assertContains(page, '<option value="shown" selected>')
+        self.assertContains(page, 'name="q" value="an"')
+        self.assertContains(page, "Clear sorting and filters")
+        self.assertNotContains(self.client.get(LIST), "Clear sorting and filters")
+
+    def test_date_is_recorded_for_new_categories(self):
+        self.client.post(ADD, {"name": "Elderberry", "description": ""})
+        category = Category.objects.get(name="Elderberry")
+        self.assertLess(timezone.now() - category.created_at, timedelta(minutes=1))
+        self.assertEqual(self.names(sort="-created")[0], "Elderberry")
+        # Only the three with a known date show one.
+        self.assertContains(self.client.get(LIST), "Added <time", count=3)
+
+    def test_editing_keeps_the_date(self):
+        category = Category.objects.get(name="cherry")
+        url = reverse("moderation:category_edit", args=[category.pk])
+        self.client.post(url, {"name": "Cherry pie", "description": ""})
+        created_at = category.created_at
+        category.refresh_from_db()
+        self.assertEqual(category.created_at, created_at)

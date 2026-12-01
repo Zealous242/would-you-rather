@@ -10,6 +10,7 @@ from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 from game.models import Category, Question, Vote
 
 from .forms import CategoryForm, QuestionForm
+from .sorting import SORTS, STATUSES, find_categories
 
 # The add form's fields need their own ids, as the list page can hold it and
 # the edit form at the same time.
@@ -111,10 +112,14 @@ class CategoryList(CategoryView, ListView):
     context_object_name = "categories"
 
     def get_queryset(self):
-        return Category.objects.annotate(
-            question_count=Count("questions"),
-            shown_count=Count("questions", filter=Q(questions__is_active=True)),
-        ).order_by("order", "name")
+        return find_categories(self.request.GET)
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            sorts=[(value, label) for value, (label, _) in SORTS.items()],
+            statuses=[(value, label) for value, (label, _) in STATUSES.items()],
+            **kwargs,
+        )
 
 
 class CategoryAdd(CategoryView, SuccessMessageMixin, CreateView):

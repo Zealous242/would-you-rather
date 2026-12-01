@@ -8,6 +8,8 @@ class Category(models.Model):
     slug = models.SlugField(max_length=80, unique=True)
     description = models.CharField(max_length=200, blank=True)
     order = models.PositiveSmallIntegerField(default=0)
+    # Unknown for categories made before this was recorded.
+    created_at = models.DateTimeField(auto_now_add=True, null=True)
 
     class Meta:
         ordering = ["order", "name"]

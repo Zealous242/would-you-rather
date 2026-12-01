@@ -2,6 +2,7 @@
 (() => {
   const formats = {
     date: { weekday: "long", day: "numeric", month: "long", year: "numeric" },
+    day: { day: "numeric", month: "short", year: "numeric" },
     time: { hour: "2-digit", minute: "2-digit" },
   };
   document.querySelectorAll("time[data-show]").forEach((element) => {
