@@ -24,11 +24,16 @@ Copy `.env.example` to `.env`, then set `DJANGO_SECRET_KEY` to the output of:
 .venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(50))"
 ```
 
+Set `DATABASE_URL` to use a PostgreSQL database such as Neon. If it's empty,
+the game uses a local `db.sqlite3` file. Run `migrate` and `load_questions`
+once for each database. Tests always use SQLite.
+
 Debug mode is automatic. It is on for `manage.py runserver` and off when the
 site is deployed behind a web server such as Gunicorn, so never use
 `runserver` to host the public site.
 
-When deploying, set `DJANGO_SECRET_KEY` and `DJANGO_ALLOWED_HOSTS` on the host
+When deploying, set `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS` and
+`DATABASE_URL` on the host
 and serve the static files, which Django only does itself in debug mode.
 
 ## Accounts
