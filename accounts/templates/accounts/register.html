@@ -1,7 +1,10 @@
 {% extends "game/base.html" %}
+{% load static %}
 
 {% block title %}Register | Would You Rather{% endblock %}
 {% block account %}{% endblock %}
+
+{% block scripts %}<script src="{% static 'accounts/password.js' %}" defer></script>{% endblock %}
 
 {% block content %}
 <main class="auth">

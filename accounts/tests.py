@@ -311,3 +311,21 @@ class NavbarAndSettingsTests(TestCase):
                 self.assertContains(self.change_password(**changes), "errorlist")
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password(PASSWORD))
+
+    def test_every_password_field_has_an_eye_button(self):
+        guest = Client()
+        for client, name, count in (
+            (guest, "accounts:login", 1),
+            (guest, "accounts:register", 2),
+            (self.client, "accounts:password", 3),
+            (self.client, "accounts:settings", 0),
+        ):
+            with self.subTest(name):
+                page = client.get(reverse(name))
+                self.assertContains(page, 'type="password"', count=count)
+                self.assertContains(page, 'class="reveal"', count=count)
+                # It can't submit the form, and stays hidden without JavaScript.
+                self.assertContains(
+                    page, '<button class="reveal" type="button"', count=count
+                )
+                self.assertContains(page, "accounts/password.js", count=min(count, 1))
