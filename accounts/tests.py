@@ -1,7 +1,8 @@
 from io import StringIO
+from unittest import mock
 
 from django.contrib.auth import get_user_model
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 from django.test import Client, TestCase
 from django.urls import reverse
 
@@ -172,3 +173,43 @@ class AccountTests(TestCase):
         self.log_in()
         data = self.client.get(url, {"resume": 1}).json()
         self.assertEqual((data["id"], data["result"]["choice"]), (asked, "a"))
+
+
+@mock.patch.dict("os.environ", {"TEST_USER_PASSWORD": PASSWORD})
+class TestUsersCommandTests(TestCase):
+    def run_command(self, *args):
+        call_command("test_users", *args, stdout=StringIO())
+
+    def test_creates_three_moderators_and_four_regular_users(self):
+        for _ in range(2):  # running it again changes nothing
+            self.run_command()
+            users = User.objects.all()
+            self.assertEqual(len(users), 7)
+            moderators = [u for u in users if u.has_perm("game.delete_question")]
+            self.assertEqual(
+                sorted(u.username for u in moderators),
+                ["testmod1", "testmod2", "testmod3"],
+            )
+            for user in users:
+                self.assertTrue(user.check_password(PASSWORD))
+                self.assertFalse(user.is_staff or user.is_superuser)
+
+    def test_resets_a_changed_role(self):
+        self.run_command()
+        call_command("moderator", "testuser1", stdout=StringIO())
+        self.run_command()
+        user = User.objects.get(username="testuser1")
+        self.assertFalse(user.has_perm("game.change_question"))
+
+    def test_remove_leaves_other_users_alone(self):
+        User.objects.create_user("sam")
+        self.run_command()
+        self.run_command("--remove")
+        self.assertEqual(User.objects.get().username, "sam")
+
+    def test_needs_a_strong_password(self):
+        for password in ("", "password"):
+            with mock.patch.dict("os.environ", {"TEST_USER_PASSWORD": password}):
+                with self.assertRaises(CommandError):
+                    self.run_command()
+        self.assertEqual(User.objects.count(), 0)
