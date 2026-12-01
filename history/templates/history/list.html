@@ -15,17 +15,7 @@
 
   {% if sessions %}
   {% if paginator.count > 1 %}
-  <form class="sort-bar" method="get">
-    <div class="field">
-      <label for="sort">Sort by</label>
-      <select id="sort" name="sort">
-        {% for value, label in sorts %}
-        <option value="{{ value }}"{% if value == request.GET.sort %} selected{% endif %}>{{ label }}</option>
-        {% endfor %}
-      </select>
-    </div>
-    <button class="button outline" type="submit">Apply</button>
-  </form>
+  {% include "history/_sort.html" %}
   {% endif %}
   <p class="count">{{ paginator.count }} session{{ paginator.count|pluralize }}</p>
   <ul class="sessions">

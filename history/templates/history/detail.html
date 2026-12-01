@@ -14,8 +14,9 @@
     {% if session.pk == current_pk %}<span class="badge">Current</span>{% endif %}
   </p>
 
+  {% if session.answer_count > 1 %}{% include "history/_sort.html" %}{% endif %}
   <ol class="answers">
-    {% for answer in session.answers.all %}
+    {% for answer in answers %}
     <li>
       <p class="meta">{{ answer.category_name }} &middot; <time datetime="{{ answer.answered_at|date:'c' }}" data-show="time">{{ answer.answered_at|date:"H:i" }} UTC</time>{% if not answer.question_id %} &middot; No longer in the game{% endif %}</p>
       <h2 class="prompt">Would you rather<span>&hellip;</span></h2>

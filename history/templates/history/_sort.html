@@ -1,0 +1,11 @@
+  <form class="sort-bar" method="get">
+    <div class="field">
+      <label for="sort">Sort by</label>
+      <select id="sort" name="sort">
+        {% for value, label in sorts %}
+        <option value="{{ value }}"{% if value == request.GET.sort %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="button outline" type="submit">Apply</button>
+  </form>

@@ -1,6 +1,6 @@
 # Would You Rather
 
-A Django game with 200 questions across ten categories. Pick any mix of
+A Django game with 200+ questions across ten categories. Pick any mix of
 categories, or none to get random questions from all of them.
 
 ## Run it

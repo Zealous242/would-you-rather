@@ -15,7 +15,7 @@ from django.utils import timezone
 from game.models import Question, Vote
 
 from .models import Answer, PlaySession
-from .views import SORTS
+from .views import ANSWER_SORTS, SORTS
 
 User = get_user_model()
 PASSWORD = "correct-horse-battery"
@@ -146,7 +146,7 @@ class HistoryTests(TestCase):
             f"{self.questions[0].option_b}</div>",
             html=True,
         )
-        self.assertContains(page, "Your pick", count=2)
+        self.assertContains(page, "<span>Your pick</span>", count=2)
 
     def test_history_keeps_what_was_answered_after_changes(self):
         self.cast(0)
@@ -308,3 +308,71 @@ class HistorySortingTests(TestCase):
         page = self.client.get(LIST)
         self.assertNotContains(page, "Sort by")
         self.assertContains(page, "1 session<")
+
+
+class AnswerSortingTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = User.objects.create_user("sam")
+        now = timezone.now()
+        cls.session = PlaySession.objects.create(
+            user=cls.user, started_at=now, last_answered_at=now
+        )
+        # In the order answered: (category, first option, second option, choice)
+        for minute, (category, a, b, choice) in enumerate(
+            [
+                ("zoo", "cherry", "Yam", "b"),
+                ("Art", "Apple", "zebra", "a"),
+                ("zoo", "banana", "Mango", "b"),
+                ("music", "Date", "x", "a"),
+            ]
+        ):
+            Answer.objects.create(
+                play_session=cls.session,
+                category_name=category,
+                option_a=a,
+                option_b=b,
+                choice=choice,
+                answered_at=now + timedelta(minutes=minute),
+            )
+        cls.url = reverse("history:detail", args=[cls.session.pk])
+
+    def setUp(self):
+        self.client.force_login(self.user)
+
+    def names(self, **params):
+        return [a.option_a for a in self.client.get(self.url, params).context["answers"]]
+
+    def test_every_sort(self):
+        expected = {
+            "date": ["cherry", "Apple", "banana", "Date"],
+            "-date": ["Date", "banana", "Apple", "cherry"],
+            "category": ["Apple", "Date", "cherry", "banana"],
+            "-category": ["cherry", "banana", "Date", "Apple"],
+            "name": ["Apple", "banana", "cherry", "Date"],
+            "-name": ["Date", "cherry", "banana", "Apple"],
+            # Picks: Yam, Apple, Mango, Date
+            "pick": ["Apple", "Date", "banana", "cherry"],
+            "-pick": ["cherry", "banana", "Date", "Apple"],
+        }
+        self.assertEqual(set(expected), set(ANSWER_SORTS))
+        for sort, names in expected.items():
+            with self.subTest(sort):
+                self.assertEqual(self.names(sort=sort), names)
+
+    def test_default_and_unknown_sorts_use_the_order_answered(self):
+        for params in ({}, {"sort": "nonsense"}, {"sort": ""}):
+            self.assertEqual(
+                self.names(**params), ["cherry", "Apple", "banana", "Date"]
+            )
+
+    def test_page_keeps_the_choice(self):
+        page = self.client.get(self.url, {"sort": "-pick"})
+        self.assertContains(page, '<option value="-pick" selected>')
+        self.assertContains(page, "4 questions")
+
+    def test_no_sorting_for_a_single_answer(self):
+        self.session.answers.exclude(option_a="Date").delete()
+        page = self.client.get(self.url)
+        self.assertNotContains(page, "Sort by")
+        self.assertContains(page, "1 question<")
