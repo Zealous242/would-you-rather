@@ -84,6 +84,26 @@ body { padding-bottom: 76px; }
 }
 .theme-toggle button:focus-visible { outline-color: var(--azure); }
 .theme-toggle svg { width: 22px; height: 22px; }
+.theme-toggle button { position: relative; }
+/* The keyboard shortcut, as a small key on the button's corner. */
+.theme-toggle .shortcut {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width: 20px;
+  padding: 1px 5px;
+  border: 1.5px solid var(--navy);
+  border-radius: 6px;
+  background: var(--white);
+  color: var(--navy);
+  font: 700 .72rem/1.3 inherit;
+  font-family: inherit;
+  box-shadow: 0 2px 0 var(--navy);
+}
+/* Touch screens usually have no keyboard to press it on. */
+@media (hover: none) and (pointer: coarse) {
+  .theme-toggle .shortcut { display: none; }
+}
 /* Shows what it switches to: a moon on light, a sun on dark. */
 .theme-toggle .sun { display: none; }
 :root[data-theme="dark"] .theme-toggle .sun { display: block; }

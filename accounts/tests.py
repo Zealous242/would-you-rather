@@ -641,3 +641,9 @@ class ThemeButtonTests(TestCase):
         guest.post(self.URL, {"alert_seconds": 20})
         guest.post(self.URL, {"theme": "dark"}, headers={"X-Requested-With": "fetch"})
         self.assertEqual((guest.session["theme"], guest.session["alert_seconds"]), ("dark", 20))
+
+    def test_every_page_shows_the_shortcut(self):
+        for name in ("game:index", "history:list", "accounts:login", "accounts:register"):
+            page = self.page(Client(), name)
+            self.assertIn('<kbd class="shortcut" aria-hidden="true">T</kbd>', page)
+            self.assertIn('aria-keyshortcuts="T"', page)
