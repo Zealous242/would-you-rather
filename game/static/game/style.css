@@ -73,8 +73,16 @@ body { padding-bottom: 76px; }
   color: var(--sky);
   box-shadow: 0 6px 18px rgb(7 26 69 / .3);
   cursor: pointer;
+  transition: background-color .15s, color .15s, border-color .15s, transform .15s;
 }
-.theme-toggle button:hover { background: var(--cobalt); color: var(--white); }
+/* A clear change on hover or keyboard focus: the colours swap round. */
+.theme-toggle button:hover, .theme-toggle button:focus-visible {
+  border-color: var(--white);
+  background: var(--sky);
+  color: var(--navy);
+  transform: scale(1.06);
+}
+.theme-toggle button:focus-visible { outline-color: var(--azure); }
 .theme-toggle svg { width: 22px; height: 22px; }
 /* Shows what it switches to: a moon on light, a sun on dark. */
 .theme-toggle .sun { display: none; }
