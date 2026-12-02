@@ -212,6 +212,8 @@ button:disabled { cursor: default; }
 .more:disabled { border-color: var(--mist); color: var(--slate); }
 
 main:focus { outline: none; }
+.notice { overflow: hidden; transition: opacity .3s ease, height .3s ease .25s, min-height .3s ease .25s, margin .3s ease .25s, padding .3s ease .25s; }
+.notice.closing { opacity: 0; height: 0 !important; min-height: 0; margin-bottom: 0; padding-block: 0; }
 .dismiss { flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 10px; background: none; color: inherit; font-size: 1.6rem; line-height: 1; }
 .dismiss:hover { background: var(--cobalt); }
 .dismiss:focus-visible { outline-color: var(--white); outline-offset: -3px; }
