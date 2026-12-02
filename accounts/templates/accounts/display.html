@@ -4,11 +4,10 @@
 
 {% block content %}
 <main class="auth">
-  <h1>{% if user.is_authenticated %}Alerts{% else %}Settings{% endif %}</h1>
+  <h1>{% if user.is_authenticated %}Display{% else %}Settings{% endif %}</h1>
   {% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
-  <p class="lead">Messages such as &ldquo;New session started.&rdquo; close by themselves after this long. You can always close one sooner with its &times;.</p>
-  {% include "accounts/_alerts_form.html" %}
-  {% if not user.is_authenticated %}<p class="switch">This is kept in this browser for as long as your guest session lasts. <a href="{% url 'accounts:register' %}">Register</a> to keep it with your account.</p>{% endif %}
+  {% include "accounts/_display_form.html" %}
+  {% if not user.is_authenticated %}<p class="switch">These are kept in this browser for as long as your guest session lasts. <a href="{% url 'accounts:register' %}">Register</a> to keep them with your account.</p>{% endif %}
   <p class="switch"><a href="{% if next %}{{ next }}{% elif user.is_authenticated %}{% url 'accounts:settings' %}{% else %}{% url 'game:index' %}{% endif %}">{% if user.is_authenticated and not next %}Back to account settings{% else %}Back{% endif %}</a></p>
 </main>
 {% endblock %}

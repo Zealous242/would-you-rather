@@ -11,9 +11,8 @@
   {% endif %}
   {% include "accounts/_form.html" with submit="Save username" %}
   <section class="panel">
-    <h2>Alerts</h2>
-    <p>Messages such as &ldquo;New session started.&rdquo; close by themselves after this long. You can always close one sooner with its &times;.</p>
-    {% include "accounts/_alerts_form.html" with form=alerts_form %}
+    <h2>Display</h2>
+    {% include "accounts/_display_form.html" with form=display_form %}
   </section>
   <section class="panel">
     <h2>Password</h2>

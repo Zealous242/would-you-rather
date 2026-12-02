@@ -12,8 +12,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.generic import FormView, UpdateView
 
-from .forms import AlertsForm, ChangePasswordForm, RegisterForm, UsernameForm
-from .models import SESSION_KEY, Preferences, alert_seconds
+from .forms import ChangePasswordForm, DisplayForm, RegisterForm, UsernameForm
+from .models import Preferences, chosen
 
 
 class LoginView(DjangoLoginView):
@@ -58,10 +58,8 @@ class SettingsView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
         return get_user_model().objects.get(pk=self.request.user.pk)
 
     def get_context_data(self, **kwargs):
-        alerts_form = AlertsForm(
-            initial={"alert_seconds": alert_seconds(self.request)}, auto_id="alerts_%s"
-        )
-        return super().get_context_data(alerts_form=alerts_form, **kwargs)
+        display_form = DisplayForm(initial=chosen(self.request), auto_id="display_%s")
+        return super().get_context_data(display_form=display_form, **kwargs)
 
 
 @method_decorator(never_cache, name="dispatch")
@@ -73,11 +71,11 @@ class ChangePasswordView(SuccessMessageMixin, PasswordChangeView):
 
 
 @method_decorator(never_cache, name="dispatch")
-class AlertsView(RedirectURLMixin, FormView):
-    """Choose how long alerts stay on screen. Guests can too, in their session."""
+class DisplayView(RedirectURLMixin, FormView):
+    """Choose a theme and how long alerts stay. Guests can too, in their session."""
 
-    form_class = AlertsForm
-    template_name = "accounts/alerts.html"
+    form_class = DisplayForm
+    template_name = "accounts/display.html"
 
     def get_default_redirect_url(self):
         if self.request.user.is_authenticated:
@@ -85,18 +83,16 @@ class AlertsView(RedirectURLMixin, FormView):
         return self.request.path
 
     def get_form_kwargs(self):
-        initial = {"alert_seconds": alert_seconds(self.request)}
-        return {**super().get_form_kwargs(), "auto_id": "alerts_%s", "initial": initial}
+        kwargs = super().get_form_kwargs()
+        return {**kwargs, "auto_id": "display_%s", "initial": chosen(self.request)}
 
     def form_valid(self, form):
-        seconds = form.cleaned_data["alert_seconds"]
+        changes = {name: value for name, value in form.cleaned_data.items() if value is not None}
         if self.request.user.is_authenticated:
-            Preferences.objects.update_or_create(
-                user=self.request.user, defaults={"alert_seconds": seconds}
-            )
+            Preferences.objects.update_or_create(user=self.request.user, defaults=changes)
         else:
-            self.request.session[SESSION_KEY] = seconds
-        messages.success(self.request, "Alert setting saved.")
+            self.request.session.update(changes)
+        messages.success(self.request, "Settings saved.")
         return HttpResponseRedirect(self.get_success_url())
 
     def get_context_data(self, **kwargs):

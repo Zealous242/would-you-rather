@@ -48,9 +48,10 @@ Under **History**, players see their past sessions and what they answered in
 each. A session ends when they log out, stop playing for 30 minutes or start a
 new one. Resetting a session removes its answers and votes.
 
-Players can change their username, password and how long alerts stay on screen under **Account settings**, in
-the menu behind their icon in the navbar. Guests can choose how long alerts stay
-from the settings icon, and keep their choice if they register or log in.
+Players can change their username and password, choose a light or dark theme
+and set how long alerts stay on screen under **Account settings**, in the menu
+behind their icon in the navbar. Guests can choose a theme and alert time from
+the settings icon, and keep their choices if they register or log in.
 
 After updating the code, run `manage.py migrate` to update the database.
 

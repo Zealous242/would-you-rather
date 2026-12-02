@@ -38,10 +38,21 @@ class ChangePasswordForm(PasswordChangeForm):
         self.fields["new_password2"].help_text = ""
 
 
-class AlertsForm(forms.Form):
+class DisplayForm(forms.Form):
+    """Either setting can be left out, which keeps it as it was."""
+
+    theme = forms.TypedChoiceField(
+        label="Theme",
+        choices=Preferences.Theme.choices,
+        widget=forms.RadioSelect,
+        required=False,
+        empty_value=None,
+    )
     alert_seconds = forms.TypedChoiceField(
         label="Keep alerts on screen for",
         choices=Preferences.AlertSeconds.choices,
         coerce=int,
         widget=forms.RadioSelect,
+        required=False,
+        empty_value=None,
     )

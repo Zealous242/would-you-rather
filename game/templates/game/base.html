@@ -1,5 +1,5 @@
 {% load static %}<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="{{ theme }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -48,7 +48,7 @@
       <div class="guest-links">
         <a data-keep-page href="{% url 'accounts:login' %}">Log in</a>
         <a data-keep-page class="primary" href="{% url 'accounts:register' %}">Register</a>
-        <a data-keep-page class="settings" href="{% url 'accounts:alerts' %}" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="7.6" fill="none" stroke="currentColor" stroke-width="4.4" stroke-dasharray="3 2.97"/><circle cx="12" cy="12" r="6.3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a>
+        <a data-keep-page class="settings" href="{% url 'accounts:display' %}" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="7.6" fill="none" stroke="currentColor" stroke-width="4.4" stroke-dasharray="3 2.97"/><circle cx="12" cy="12" r="6.3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a>
       </div>
       {% endif %}
       {% endblock %}

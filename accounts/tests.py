@@ -1,9 +1,12 @@
+import re
 from io import StringIO
 from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.core.management import CommandError, call_command
+from django.db import connection
 from django.test import Client, TestCase
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
 from game.models import Question, Vote
@@ -363,13 +366,13 @@ class AlertSettingTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user("sam", password=PASSWORD)
         self.client.force_login(self.user)
-        self.url = reverse("accounts:alerts")
+        self.url = reverse("accounts:display")
 
     def assertChecked(self, page, seconds):
         """The choice for `seconds` is the only one selected."""
         html = page.content.decode()
-        self.assertRegex(html, rf'value="{seconds}"[^>]*\schecked')
-        self.assertEqual(html.count(" checked"), 1)
+        self.assertRegex(html, rf'name="alert_seconds" value="{seconds}"[^>]*\schecked')
+        self.assertEqual(len(re.findall(r'name="alert_seconds"[^>]*\schecked', html)), 1)
 
     def alert_page(self, client=None):
         """A page showing an alert, the next one after something is saved."""
@@ -387,14 +390,14 @@ class AlertSettingTests(TestCase):
             with self.subTest(seconds):
                 page = self.client.post(self.url, {"alert_seconds": seconds}, follow=True)
                 self.assertRedirects(page, reverse("accounts:settings"))
-                self.assertContains(page, "Alert setting saved.")
+                self.assertContains(page, "Settings saved.")
                 self.assertContains(page, f'data-alert-seconds="{seconds}"')
                 self.assertChecked(page, seconds)
         self.assertEqual(Preferences.objects.get().alert_seconds, 6)
 
     def test_other_values_are_rejected(self):
         self.client.post(self.url, {"alert_seconds": 10})
-        for value in ("5", "-1", "abc", "", "99999"):
+        for value in ("5", "-1", "abc", "99999"):
             with self.subTest(value):
                 page = self.client.post(self.url, {"alert_seconds": value})
                 self.assertContains(page, "errorlist")
@@ -433,7 +436,7 @@ class AlertSettingTests(TestCase):
         guest = Client()
         page = self.guest_saves(guest, 20)
         self.assertRedirects(page, self.url)
-        self.assertContains(page, "Alert setting saved.")
+        self.assertContains(page, "Settings saved.")
         self.assertContains(page, 'data-alert-seconds="20"')
         self.assertChecked(page, 20)
         self.assertContains(self.alert_page(guest), 'data-alert-seconds="20"')
@@ -452,6 +455,7 @@ class AlertSettingTests(TestCase):
         page = self.guest_saves(guest, "abc")
         self.assertContains(page, "errorlist")
         self.assertNotIn("alert_seconds", guest.session)
+        self.assertNotIn("theme", guest.session)
 
     def test_guests_return_where_they_came_from(self):
         guest = Client()
@@ -487,9 +491,97 @@ class AlertSettingTests(TestCase):
         self.assertNotContains(self.client.get(reverse("game:index")), 'aria-label="Settings"')
         guest_page = Client().get(self.url)
         self.assertContains(guest_page, "<h1>Settings</h1>")
-        self.assertContains(guest_page, "Register</a> to keep it")
+        self.assertContains(guest_page, "Register</a> to keep them")
 
     def test_deleting_the_account_deletes_the_setting(self):
         self.client.post(self.url, {"alert_seconds": 3})
         self.user.delete()
         self.assertFalse(Preferences.objects.exists())
+
+
+class ThemeTests(TestCase):
+    URL = reverse("accounts:display")
+
+    def setUp(self):
+        self.user = User.objects.create_user("sam", password=PASSWORD)
+
+    def theme(self, client):
+        page = client.get(reverse("history:list"))
+        return re.search(r'<html lang="en" data-theme="(\w+)">', page.content.decode())[1]
+
+    def test_default_follows_the_device(self):
+        self.assertEqual(self.theme(Client()), "system")
+        self.client.force_login(self.user)
+        self.assertEqual(self.theme(self.client), "system")
+
+    def test_players_can_choose(self):
+        self.client.force_login(self.user)
+        for theme in ("dark", "light", "system"):
+            with self.subTest(theme):
+                page = self.client.post(self.URL, {"theme": theme}, follow=True)
+                self.assertContains(page, "Settings saved.")
+                self.assertContains(page, f'data-theme="{theme}"')
+                self.assertEqual(Preferences.objects.get().theme, theme)
+
+    def test_guests_can_choose(self):
+        guest = Client()
+        guest.post(self.URL, {"theme": "dark"})
+        self.assertEqual(self.theme(guest), "dark")
+        self.assertEqual(self.theme(Client()), "system")
+        self.assertFalse(Preferences.objects.exists())
+
+    def test_each_setting_is_kept_when_the_other_changes(self):
+        self.client.force_login(self.user)
+        self.client.post(self.URL, {"theme": "dark", "alert_seconds": 20})
+        self.client.post(self.URL, {"alert_seconds": 3})
+        self.client.post(self.URL, {"theme": "light"})
+        self.assertEqual(
+            Preferences.objects.values("theme", "alert_seconds").get(),
+            {"theme": "light", "alert_seconds": 3},
+        )
+
+    def test_other_values_are_rejected(self):
+        guest = Client()
+        for value in ("blue", "DARK", "<b>"):
+            with self.subTest(value):
+                page = guest.post(self.URL, {"theme": value})
+                self.assertContains(page, "errorlist")
+        self.assertEqual(self.theme(guest), "system")
+
+    def test_a_guest_theme_moves_to_a_new_account(self):
+        guest = Client()
+        guest.post(self.URL, {"theme": "dark"})
+        guest.post(
+            reverse("accounts:register"),
+            {"username": "alex", "password1": PASSWORD, "password2": PASSWORD},
+        )
+        self.assertEqual(Preferences.objects.get(user__username="alex").theme, "dark")
+        self.assertEqual(self.theme(guest), "dark")
+        guest.post(reverse("accounts:logout"))
+        self.assertEqual(self.theme(guest), "system")
+
+    def test_theme_applies_to_every_kind_of_page(self):
+        self.client.force_login(self.user)
+        self.client.post(self.URL, {"theme": "dark"})
+        call_command("moderator", "sam", stdout=StringIO())
+        for name in (
+            "game:index",
+            "history:list",
+            "accounts:settings",
+            "accounts:password",
+            "moderation:list",
+            "moderation:categories",
+        ):
+            page = self.client.get(reverse(name))
+            self.assertContains(page, 'data-theme="dark"', msg_prefix=name)
+
+    def test_settings_are_looked_up_once_a_page(self):
+        self.client.force_login(self.user)
+        self.client.post(self.URL, {"theme": "dark"})
+        self.client.post(reverse("history:new"))  # so the page has an alert too
+        with CaptureQueriesContext(connection) as queries:
+            page = self.client.get(reverse("history:list"))
+        self.assertContains(page, 'data-alert-seconds="6"')
+        self.assertContains(page, 'data-theme="dark"')
+        lookups = [q for q in queries if "accounts_preferences" in q["sql"]]
+        self.assertEqual(len(lookups), 1)
