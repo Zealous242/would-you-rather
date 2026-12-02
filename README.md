@@ -73,25 +73,10 @@ Moderators group is created when you run `manage.py migrate`.
 
 ## Test users
 
-| Username | Role |
-|---|---|
-| `testmod1` | Moderator |
-| `testmod2` | Moderator |
-| `testmod3` | Moderator |
-| `testuser1` | Regular user |
-| `testuser2` | Regular user |
-| `testuser3` | Regular user |
-| `testuser4` | Regular user |
-
-They all use the password in `TEST_USER_PASSWORD` in `.env`. To create them, or
-to reset their password and role, or to remove them and their votes:
-
-```powershell
-.venv\Scripts\python.exe manage.py test_users
-.venv\Scripts\python.exe manage.py test_users --remove
-```
-
-Remove them before making the site public.
+For trying things out locally, `manage.py test_users` creates three
+moderators and four regular users, all with the password in
+`TEST_USER_PASSWORD` in `.env`. `manage.py test_users --remove` deletes them
+and their votes. Don't create them on a public site.
 
 ## Add or change questions
 
