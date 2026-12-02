@@ -1,18 +1,19 @@
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth import get_user_model, login
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import LoginView as DjangoLoginView
 from django.contrib.auth.views import PasswordChangeView, RedirectURLMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.http import HttpResponseRedirect
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.generic import FormView, UpdateView
 
 from .forms import AlertsForm, ChangePasswordForm, RegisterForm, UsernameForm
-from .models import Preferences
+from .models import SESSION_KEY, Preferences, alert_seconds
 
 
 class LoginView(DjangoLoginView):
@@ -57,8 +58,9 @@ class SettingsView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
         return get_user_model().objects.get(pk=self.request.user.pk)
 
     def get_context_data(self, **kwargs):
-        preferences = Preferences.objects.filter(user=self.request.user).first()
-        alerts_form = AlertsForm(instance=preferences, auto_id="alerts_%s")
+        alerts_form = AlertsForm(
+            initial={"alert_seconds": alert_seconds(self.request)}, auto_id="alerts_%s"
+        )
         return super().get_context_data(alerts_form=alerts_form, **kwargs)
 
 
@@ -71,17 +73,31 @@ class ChangePasswordView(SuccessMessageMixin, PasswordChangeView):
 
 
 @method_decorator(never_cache, name="dispatch")
-class AlertsView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
-    """Choose how long alerts stay on screen."""
+class AlertsView(RedirectURLMixin, FormView):
+    """Choose how long alerts stay on screen. Guests can too, in their session."""
 
     form_class = AlertsForm
     template_name = "accounts/alerts.html"
-    success_url = reverse_lazy("accounts:settings")
-    success_message = "Alert setting saved."
 
-    def get_object(self, queryset=None):
-        preferences, _ = Preferences.objects.get_or_create(user=self.request.user)
-        return preferences
+    def get_default_redirect_url(self):
+        if self.request.user.is_authenticated:
+            return reverse("accounts:settings")
+        return self.request.path
 
     def get_form_kwargs(self):
-        return {**super().get_form_kwargs(), "auto_id": "alerts_%s"}
+        initial = {"alert_seconds": alert_seconds(self.request)}
+        return {**super().get_form_kwargs(), "auto_id": "alerts_%s", "initial": initial}
+
+    def form_valid(self, form):
+        seconds = form.cleaned_data["alert_seconds"]
+        if self.request.user.is_authenticated:
+            Preferences.objects.update_or_create(
+                user=self.request.user, defaults={"alert_seconds": seconds}
+            )
+        else:
+            self.request.session[SESSION_KEY] = seconds
+        messages.success(self.request, "Alert setting saved.")
+        return HttpResponseRedirect(self.get_success_url())
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(next=self.get_redirect_url(), **kwargs)

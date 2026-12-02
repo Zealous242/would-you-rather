@@ -63,6 +63,8 @@ button:disabled { cursor: default; }
 .guest-links { display: flex; align-items: center; gap: 6px; }
 .guest-links a.primary { background: var(--white); color: var(--navy); }
 .guest-links a.primary:hover { background: var(--mist); color: var(--navy); }
+.guest-links a.settings { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border-radius: 50%; }
+.guest-links a.settings svg { width: 24px; height: 24px; }
 
 .account-menu { position: relative; }
 .account-menu summary { display: block; border-radius: 50%; list-style: none; cursor: pointer; }
@@ -617,6 +619,24 @@ kbd {
   .guest-links { gap: 2px; }
   .guest-links a { padding: 9px 10px; font-size: .95rem; }
   .guest-links a.primary { padding-inline: 14px; }
+}
+
+/* Room for a guest's Log in, Register and settings on small phones. */
+@media (max-width: 400px) {
+  .navbar-inner { gap: 8px; }
+  .brand { font-size: 1.1rem; }
+  .guest-links a { padding-inline: 8px; }
+  .guest-links a.primary { padding-inline: 12px; }
+  .guest-links a.settings { width: 36px; height: 36px; }
+}
+
+/* The narrowest phones, such as 320px wide. */
+@media (max-width: 359px) {
+  .navbar-inner { gap: 4px; padding-inline: 12px; }
+  .brand { font-size: 1rem; }
+  .guest-links a { padding-inline: 6px; font-size: .88rem; }
+  .guest-links a.primary { padding-inline: 10px; }
+  .guest-links a.settings { width: 32px; height: 32px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

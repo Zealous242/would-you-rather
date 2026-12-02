@@ -417,15 +417,77 @@ class AlertSettingTests(TestCase):
         page = self.client.get(reverse("game:index"))
         self.assertNotContains(page, "data-alert-seconds")
 
-    def test_needs_login_and_post(self):
-        self.assertRedirects(
-            Client().post(self.url, {"alert_seconds": 3}),
-            f"{reverse('accounts:login')}?next={self.url}",
-        )
+    def test_changes_need_post_and_a_csrf_token(self):
         strict = Client(enforce_csrf_checks=True)
         strict.force_login(self.user)
         self.assertEqual(strict.post(self.url, {"alert_seconds": 3}).status_code, 403)
+        self.assertEqual(Client(enforce_csrf_checks=True).post(self.url).status_code, 403)
         self.assertFalse(Preferences.objects.exists())
+
+    # Guests
+
+    def guest_saves(self, client, seconds, **extra):
+        return client.post(self.url, {"alert_seconds": seconds, **extra}, follow=True)
+
+    def test_guests_can_choose_and_it_stays_in_their_session(self):
+        guest = Client()
+        page = self.guest_saves(guest, 20)
+        self.assertRedirects(page, self.url)
+        self.assertContains(page, "Alert setting saved.")
+        self.assertContains(page, 'data-alert-seconds="20"')
+        self.assertChecked(page, 20)
+        self.assertContains(self.alert_page(guest), 'data-alert-seconds="20"')
+        self.assertFalse(Preferences.objects.exists())
+        # Other guests and players keep the default.
+        self.assertContains(self.alert_page(Client()), 'data-alert-seconds="6"')
+        self.assertContains(self.alert_page(), 'data-alert-seconds="6"')
+
+    def test_guests_can_choose_to_keep_alerts_until_closed(self):
+        guest = Client()
+        self.guest_saves(guest, 0)
+        self.assertContains(self.alert_page(guest), 'data-alert-seconds="0"')
+
+    def test_guest_values_are_checked_too(self):
+        guest = Client()
+        page = self.guest_saves(guest, "abc")
+        self.assertContains(page, "errorlist")
+        self.assertNotIn("alert_seconds", guest.session)
+
+    def test_guests_return_where_they_came_from(self):
+        guest = Client()
+        back = "/?category=food-drink"
+        self.assertRedirects(self.guest_saves(guest, 3, next=back), back)
+        self.assertRedirects(
+            self.guest_saves(guest, 3, next="https://evil.example/"), self.url
+        )
+
+    def test_a_guest_choice_moves_to_a_new_account(self):
+        guest = Client()
+        self.guest_saves(guest, 20)
+        guest.post(
+            reverse("accounts:register"),
+            {"username": "alex", "password1": PASSWORD, "password2": PASSWORD},
+        )
+        self.assertEqual(Preferences.objects.get(user__username="alex").alert_seconds, 20)
+        guest.post(reverse("accounts:logout"))
+        self.assertContains(self.alert_page(guest), 'data-alert-seconds="6"')
+
+    def test_an_account_keeps_its_own_choice_over_a_guest_one(self):
+        self.client.post(self.url, {"alert_seconds": 3})
+        guest = Client()
+        self.guest_saves(guest, 20)
+        guest.post(reverse("accounts:login"), {"username": "sam", "password": PASSWORD})
+        self.assertEqual(Preferences.objects.get().alert_seconds, 3)
+        self.assertContains(self.alert_page(guest), 'data-alert-seconds="3"')
+
+    def test_guests_have_a_settings_icon(self):
+        page = Client().get(reverse("game:index"))
+        self.assertContains(page, 'aria-label="Settings"', count=1)
+        self.assertContains(page, f'href="{self.url}"')
+        self.assertNotContains(self.client.get(reverse("game:index")), 'aria-label="Settings"')
+        guest_page = Client().get(self.url)
+        self.assertContains(guest_page, "<h1>Settings</h1>")
+        self.assertContains(guest_page, "Register</a> to keep it")
 
     def test_deleting_the_account_deletes_the_setting(self):
         self.client.post(self.url, {"alert_seconds": 3})

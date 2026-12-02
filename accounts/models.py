@@ -30,9 +30,21 @@ class Preferences(models.Model):
         return f"Preferences for {self.user}"
 
 
-def alert_seconds(user):
-    """How long the user's alerts stay on screen, or 0 until they're closed."""
-    if not user.is_authenticated:
-        return DEFAULT_ALERT_SECONDS
-    preferences = Preferences.objects.filter(user=user).first()
-    return preferences.alert_seconds if preferences else DEFAULT_ALERT_SECONDS
+# Guests' choice is kept in their browser session instead.
+SESSION_KEY = "alert_seconds"
+
+
+def alert_seconds(request):
+    """How long the player's alerts stay on screen, or 0 until they're closed."""
+    if request.user.is_authenticated:
+        preferences = Preferences.objects.filter(user=request.user).first()
+        if preferences:
+            return preferences.alert_seconds
+    return request.session.get(SESSION_KEY, DEFAULT_ALERT_SECONDS)
+
+
+def keep_guest_choice(sender, request, user, **kwargs):
+    """A choice made as a guest becomes the account's, unless it has one."""
+    seconds = request.session.get(SESSION_KEY) if request else None
+    if seconds is not None:
+        Preferences.objects.get_or_create(user=user, defaults={"alert_seconds": seconds})

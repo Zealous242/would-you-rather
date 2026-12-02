@@ -38,8 +38,10 @@ class ChangePasswordForm(PasswordChangeForm):
         self.fields["new_password2"].help_text = ""
 
 
-class AlertsForm(forms.ModelForm):
-    class Meta:
-        model = Preferences
-        fields = ["alert_seconds"]
-        widgets = {"alert_seconds": forms.RadioSelect}
+class AlertsForm(forms.Form):
+    alert_seconds = forms.TypedChoiceField(
+        label="Keep alerts on screen for",
+        choices=Preferences.AlertSeconds.choices,
+        coerce=int,
+        widget=forms.RadioSelect,
+    )
