@@ -100,10 +100,6 @@ body { padding-bottom: 76px; }
   font-family: inherit;
   box-shadow: 0 2px 0 var(--navy);
 }
-/* Touch screens usually have no keyboard to press it on. */
-@media (hover: none) and (pointer: coarse) {
-  .theme-toggle .shortcut { display: none; }
-}
 /* Shows what it switches to: a moon on light, a sun on dark. */
 .theme-toggle .sun { display: none; }
 :root[data-theme="dark"] .theme-toggle .sun { display: block; }
