@@ -240,3 +240,10 @@ class SessionControlTests(TestCase):
         self.client.post(NEW)
         Question.objects.exclude(pk=asked["id"]).update(is_active=False)
         self.assertFalse(self.client.get(ASK).json()["in_session"])
+
+    def test_alerts_can_be_dismissed(self):
+        page = self.client.post(NEW, follow=True)
+        self.assertContains(page, 'class="notice"', count=1)
+        self.assertContains(page, "game/notices.js", count=1)
+        # It's only shown once, even if it wasn't dismissed.
+        self.assertNotContains(self.client.get(HOME), 'class="notice"')
