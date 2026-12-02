@@ -3,3 +3,5 @@ tzdata
 python-dotenv>=1.0,<2
 dj-database-url>=3.1,<4
 psycopg[binary]>=3.3,<4
+gunicorn>=23,<24
+whitenoise>=6.8,<7

@@ -38,7 +38,21 @@ if not SECRET_KEY:
         raise ImproperlyConfigured('Set DJANGO_SECRET_KEY, for example in .env.')
     SECRET_KEY = 'django-insecure-local-development-only'
 
-ALLOWED_HOSTS = [h for h in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',') if h]
+ALLOWED_HOSTS = [h.strip() for h in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',') if h.strip()]
+
+# Forms sent from the site's own addresses are trusted, over HTTPS when deployed.
+CSRF_TRUSTED_ORIGINS = [
+    f"{'http' if DEBUG else 'https'}://{host.lstrip('.')}"
+    for host in ALLOWED_HOSTS
+    if host not in ('*', 'localhost', '127.0.0.1', '[::1]')
+]
+
+if not DEBUG:
+    # Hosts like Heroku handle HTTPS in front of the site, and say so in this header.
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = True
+    # Browsers then only use HTTPS for the site. Kept short until it's settled.
+    SECURE_HSTS_SECONDS = 3600
 
 
 # Application definition
@@ -58,6 +72,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # Serves the CSS and JavaScript when deployed, where Django won't.
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -102,7 +118,8 @@ if DATABASE_URL and sys.argv[1:2] != ['test']:
             conn_max_age=600,
             # Neon pauses when idle, which drops open connections.
             conn_health_checks=True,
-            ssl_require=True,
+            # Encrypted, for PostgreSQL. SQLite is a local file with no connection.
+            ssl_require=DATABASE_URL.startswith(('postgres:', 'postgresql:')),
         )
     }
 else:
@@ -162,9 +179,26 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
+# Locally, files get a version added to their address so browsers fetch
+# changes. When deployed, `collectstatic` gives each file a name that changes
+# with its contents, compressed and cached for as long as it's the same.
 STORAGES = {
     'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
-    'staticfiles': {'BACKEND': 'config.storage.VersionedStaticFilesStorage'},
+    'staticfiles': {
+        'BACKEND': (
+            'config.storage.VersionedStaticFilesStorage'
+            if DEBUG
+            else 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+        )
+    },
+}
+
+# Errors go to the console, which is where Heroku's logs come from.
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {'console': {'class': 'logging.StreamHandler'}},
+    'root': {'handlers': ['console'], 'level': 'WARNING'},
 }
 
 # Default primary key field type
