@@ -56,6 +56,34 @@
 }
 
 * { box-sizing: border-box; }
+
+/* The theme button, fixed in the bottom left. The page leaves room below
+   its content so the button never sits over the last of it. */
+body { padding-bottom: 76px; }
+.theme-toggle { position: fixed; z-index: 20; left: 16px; bottom: 16px; margin: 0; }
+.theme-toggle button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 2px solid var(--sky);
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--sky);
+  box-shadow: 0 6px 18px rgb(7 26 69 / .3);
+  cursor: pointer;
+}
+.theme-toggle button:hover { background: var(--cobalt); color: var(--white); }
+.theme-toggle svg { width: 22px; height: 22px; }
+/* Shows what it switches to: a moon on light, a sun on dark. */
+.theme-toggle .sun { display: none; }
+:root[data-theme="dark"] .theme-toggle .sun { display: block; }
+:root[data-theme="dark"] .theme-toggle .moon { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .theme-toggle .sun { display: block; }
+  :root[data-theme="system"] .theme-toggle .moon { display: none; }
+}
 [hidden] { display: none !important; }
 
 body {

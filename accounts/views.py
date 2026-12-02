@@ -5,7 +5,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import LoginView as DjangoLoginView
 from django.contrib.auth.views import PasswordChangeView, RedirectURLMixin
 from django.contrib.messages.views import SuccessMessageMixin
-from django.http import HttpResponseRedirect
+from django.http import HttpResponse, HttpResponseRedirect
 from django.urls import reverse, reverse_lazy
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
@@ -92,6 +92,9 @@ class DisplayView(RedirectURLMixin, FormView):
             Preferences.objects.update_or_create(user=self.request.user, defaults=changes)
         else:
             self.request.session.update(changes)
+        # The theme button saves in the background, and needs no message.
+        if self.request.headers.get("X-Requested-With") == "fetch":
+            return HttpResponse(status=204)
         messages.success(self.request, "Settings saved.")
         return HttpResponseRedirect(self.get_success_url())
 

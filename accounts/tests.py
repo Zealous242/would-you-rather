@@ -105,7 +105,13 @@ class AccountTests(TestCase):
         self.client.logout()
         for name in ("accounts:login", "accounts:register"):
             page = self.client.get(reverse(name), {"next": evil})
-            self.assertNotContains(page, "evil.example")
+            # It's never offered as somewhere to go. (The theme button does
+            # keep this page's own address, query and all, to come back to.)
+            for attribute in ("href", "action", 'name="next" value'):
+                self.assertNotContains(page, f'{attribute}="{evil}')
+                self.assertNotContains(page, f'{attribute}="?next={evil}')
+            for link in ("login", "register"):
+                self.assertNotContains(page, f'href="/accounts/{link}/?next=https')
         self.assertRedirects(self.register(next=evil), reverse("game:index"))
 
     def test_guest_votes_move_to_the_account_on_login(self):
@@ -585,3 +591,53 @@ class ThemeTests(TestCase):
         self.assertContains(page, 'data-theme="dark"')
         lookups = [q for q in queries if "accounts_preferences" in q["sql"]]
         self.assertEqual(len(lookups), 1)
+
+
+class ThemeButtonTests(TestCase):
+    URL = reverse("accounts:display")
+
+    def page(self, client, name="game:index"):
+        return client.get(reverse(name)).content.decode()
+
+    def button_value(self, client):
+        return re.search(r'name="theme" value="(\w+)"', self.page(client))[1]
+
+    def test_every_page_has_the_button(self):
+        user = User.objects.create_user("sam")
+        call_command("moderator", "sam", stdout=StringIO())
+        self.client.force_login(user)
+        for name in ("game:index", "history:list", "accounts:settings", "moderation:list"):
+            self.assertEqual(self.page(self.client, name).count('class="theme-toggle"'), 1)
+        self.assertIn('class="theme-toggle"', self.page(Client(), "accounts:login"))
+
+    def test_it_offers_the_other_theme(self):
+        guest = Client()
+        self.assertEqual(self.button_value(guest), "dark")  # matching the device
+        guest.post(self.URL, {"theme": "dark"})
+        self.assertEqual(self.button_value(guest), "light")
+        guest.post(self.URL, {"theme": "light"})
+        self.assertEqual(self.button_value(guest), "dark")
+
+    def test_saving_from_the_button_is_quiet(self):
+        guest = Client()
+        response = guest.post(
+            self.URL, {"theme": "dark"}, headers={"X-Requested-With": "fetch"}
+        )
+        self.assertEqual(response.status_code, 204)
+        self.assertEqual(guest.session["theme"], "dark")
+        self.assertNotIn("Settings saved.", self.page(guest))
+
+    def test_without_javascript_it_returns_to_the_page(self):
+        guest = Client()
+        back = "/history/?sort=date"
+        response = guest.post(self.URL, {"theme": "dark", "next": back})
+        self.assertRedirects(response, back)
+        self.assertIn(f'name="next" value="{back}"', self.page(guest, "history:list").replace(
+            'value="/history/"', f'value="{back}"'
+        ))
+
+    def test_the_button_leaves_the_alert_setting_alone(self):
+        guest = Client()
+        guest.post(self.URL, {"alert_seconds": 20})
+        guest.post(self.URL, {"theme": "dark"}, headers={"X-Requested-With": "fetch"})
+        self.assertEqual((guest.session["theme"], guest.session["alert_seconds"]), ("dark", 20))

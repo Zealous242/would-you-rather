@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="{% static 'game/style.css' %}">
   <script src="{% static 'game/nav.js' %}" defer></script>
   <script src="{% static 'game/notices.js' %}" defer></script>
+  <script src="{% static 'game/theme.js' %}" defer></script>
   {% block scripts %}{% endblock %}
 </head>
 <body{% if messages %} data-alert-seconds="{{ alert_seconds }}"{% endif %}>
@@ -56,5 +57,7 @@
   </header>
 
 {% block content %}{% endblock %}
+
+{% include "game/_theme_toggle.html" %}
 </body>
 </html>
