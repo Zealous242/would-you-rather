@@ -1,0 +1,11 @@
+{% extends "game/base.html" %}
+
+{% block title %}Alerts | Would You Rather{% endblock %}
+
+{% block content %}
+<main class="auth">
+  <h1>Alerts</h1>
+  {% include "accounts/_alerts_form.html" %}
+  <p class="switch"><a href="{% url 'accounts:settings' %}">Back to account settings</a></p>
+</main>
+{% endblock %}

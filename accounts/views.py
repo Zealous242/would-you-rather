@@ -11,7 +11,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.generic import FormView, UpdateView
 
-from .forms import ChangePasswordForm, RegisterForm, UsernameForm
+from .forms import AlertsForm, ChangePasswordForm, RegisterForm, UsernameForm
+from .models import Preferences
 
 
 class LoginView(DjangoLoginView):
@@ -55,6 +56,11 @@ class SettingsView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
         # A separate copy, so a rejected name never shows in the navbar.
         return get_user_model().objects.get(pk=self.request.user.pk)
 
+    def get_context_data(self, **kwargs):
+        preferences = Preferences.objects.filter(user=self.request.user).first()
+        alerts_form = AlertsForm(instance=preferences, auto_id="alerts_%s")
+        return super().get_context_data(alerts_form=alerts_form, **kwargs)
+
 
 @method_decorator(never_cache, name="dispatch")
 class ChangePasswordView(SuccessMessageMixin, PasswordChangeView):
@@ -62,3 +68,20 @@ class ChangePasswordView(SuccessMessageMixin, PasswordChangeView):
     form_class = ChangePasswordForm
     success_url = reverse_lazy("accounts:settings")
     success_message = "Password changed."
+
+
+@method_decorator(never_cache, name="dispatch")
+class AlertsView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
+    """Choose how long alerts stay on screen."""
+
+    form_class = AlertsForm
+    template_name = "accounts/alerts.html"
+    success_url = reverse_lazy("accounts:settings")
+    success_message = "Alert setting saved."
+
+    def get_object(self, queryset=None):
+        preferences, _ = Preferences.objects.get_or_create(user=self.request.user)
+        return preferences
+
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), "auto_id": "alerts_%s"}

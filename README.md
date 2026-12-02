@@ -48,7 +48,7 @@ Under **History**, players see their past sessions and what they answered in
 each. A session ends when they log out, stop playing for 30 minutes or start a
 new one. Resetting a session removes its answers and votes.
 
-Players can change their username and password under **Account settings**, in
+Players can change their username, password and how long alerts stay on screen under **Account settings**, in
 the menu behind their icon in the navbar.
 
 After updating the code, run `manage.py migrate` to update the database.

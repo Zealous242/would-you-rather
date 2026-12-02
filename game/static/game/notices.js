@@ -2,7 +2,9 @@
 // seconds, or straight away with their x. The countdown waits while the
 // pointer or keyboard is on an alert, or the page isn't being looked at.
 (() => {
-  const SHOW_FOR = 6000; // milliseconds
+  // Chosen in account settings. 0 keeps alerts until they're closed.
+  const seconds = Number(document.body.dataset.alertSeconds ?? 6);
+  const SHOW_FOR = seconds * 1000;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
   function close(notice) {
@@ -41,7 +43,7 @@
       clearTimeout(timer);
       // Checked again when time is up, in case a pointer or focus arrived
       // without an event, such as an alert appearing under a still mouse.
-      if (!held()) timer = setTimeout(() => (held() ? start() : close(notice)), SHOW_FOR);
+      if (SHOW_FOR > 0 && !held()) timer = setTimeout(() => (held() ? start() : close(notice)), SHOW_FOR);
     };
     const stop = () => clearTimeout(timer);
 

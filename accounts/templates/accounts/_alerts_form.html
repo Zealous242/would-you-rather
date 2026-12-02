@@ -1,0 +1,11 @@
+<form method="post" action="{% url 'accounts:alerts' %}">
+  {% csrf_token %}
+  <fieldset class="choices">
+    <legend>Keep alerts on screen for</legend>
+    {% for choice in form.alert_seconds %}
+    <label>{{ choice.tag }} {{ choice.choice_label }}</label>
+    {% endfor %}
+    {{ form.alert_seconds.errors }}
+  </fieldset>
+  <button class="button outline" type="submit">Save alert setting</button>
+</form>

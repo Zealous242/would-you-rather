@@ -2,6 +2,8 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import PasswordChangeForm, UserCreationForm, UsernameField
 
+from .models import Preferences
+
 
 class RegisterForm(UserCreationForm):
     def __init__(self, *args, **kwargs):
@@ -34,3 +36,10 @@ class ChangePasswordForm(PasswordChangeForm):
         self.fields["old_password"].label = "Current password"
         self.fields["new_password2"].label = "Confirm new password"
         self.fields["new_password2"].help_text = ""
+
+
+class AlertsForm(forms.ModelForm):
+    class Meta:
+        model = Preferences
+        fields = ["alert_seconds"]
+        widgets = {"alert_seconds": forms.RadioSelect}

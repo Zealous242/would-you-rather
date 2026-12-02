@@ -12,7 +12,7 @@
   <script src="{% static 'game/notices.js' %}" defer></script>
   {% block scripts %}{% endblock %}
 </head>
-<body>
+<body{% if messages %} data-alert-seconds="{{ alert_seconds }}"{% endif %}>
   <header class="navbar">
     <nav class="navbar-inner" aria-label="Main">
       {% block brand %}<p class="brand"><a href="{% url 'game:index' %}">Would you rather<span>&hellip;</span></a></p>{% endblock %}

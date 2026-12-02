@@ -8,6 +8,8 @@ from django.urls import reverse
 
 from game.models import Question, Vote
 
+from .models import Preferences
+
 User = get_user_model()
 PASSWORD = "correct-horse-battery"
 
@@ -355,3 +357,77 @@ class NavbarAndSettingsTests(TestCase):
         )
         navbar = page.content.decode().split("</header>")[0]
         self.assertIn(f'href="{register}?next=%2F%3Fcategory%3Dfood-drink"', navbar)
+
+
+class AlertSettingTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user("sam", password=PASSWORD)
+        self.client.force_login(self.user)
+        self.url = reverse("accounts:alerts")
+
+    def assertChecked(self, page, seconds):
+        """The choice for `seconds` is the only one selected."""
+        html = page.content.decode()
+        self.assertRegex(html, rf'value="{seconds}"[^>]*\schecked')
+        self.assertEqual(html.count(" checked"), 1)
+
+    def alert_page(self, client=None):
+        """A page showing an alert, the next one after something is saved."""
+        client = client or self.client
+        client.post(reverse("history:new"))
+        return client.get(reverse("game:index"))
+
+    def test_default_is_six_seconds(self):
+        self.assertContains(self.alert_page(), 'data-alert-seconds="6"')
+        self.assertContains(self.alert_page(Client()), 'data-alert-seconds="6"')
+        self.assertChecked(self.client.get(reverse("accounts:settings")), 6)
+
+    def test_every_choice_can_be_saved(self):
+        for seconds in (3, 10, 20, 0, 6):
+            with self.subTest(seconds):
+                page = self.client.post(self.url, {"alert_seconds": seconds}, follow=True)
+                self.assertRedirects(page, reverse("accounts:settings"))
+                self.assertContains(page, "Alert setting saved.")
+                self.assertContains(page, f'data-alert-seconds="{seconds}"')
+                self.assertChecked(page, seconds)
+        self.assertEqual(Preferences.objects.get().alert_seconds, 6)
+
+    def test_other_values_are_rejected(self):
+        self.client.post(self.url, {"alert_seconds": 10})
+        for value in ("5", "-1", "abc", "", "99999"):
+            with self.subTest(value):
+                page = self.client.post(self.url, {"alert_seconds": value})
+                self.assertContains(page, "errorlist")
+        self.assertEqual(Preferences.objects.get().alert_seconds, 10)
+
+    def test_setting_belongs_to_the_account(self):
+        self.client.post(self.url, {"alert_seconds": 20})
+        phone = Client()
+        phone.force_login(self.user)
+        self.assertContains(self.alert_page(phone), 'data-alert-seconds="20"')
+        other = Client()
+        other.force_login(User.objects.create_user("alex"))
+        self.assertContains(self.alert_page(other), 'data-alert-seconds="6"')
+        self.assertEqual(Preferences.objects.count(), 1)
+
+    def test_only_pages_with_alerts_look_it_up(self):
+        self.client.post(self.url, {"alert_seconds": 20})
+        page = self.client.get(reverse("game:index"))
+        self.assertContains(page, 'data-alert-seconds="20"')  # the "saved" alert
+        page = self.client.get(reverse("game:index"))
+        self.assertNotContains(page, "data-alert-seconds")
+
+    def test_needs_login_and_post(self):
+        self.assertRedirects(
+            Client().post(self.url, {"alert_seconds": 3}),
+            f"{reverse('accounts:login')}?next={self.url}",
+        )
+        strict = Client(enforce_csrf_checks=True)
+        strict.force_login(self.user)
+        self.assertEqual(strict.post(self.url, {"alert_seconds": 3}).status_code, 403)
+        self.assertFalse(Preferences.objects.exists())
+
+    def test_deleting_the_account_deletes_the_setting(self):
+        self.client.post(self.url, {"alert_seconds": 3})
+        self.user.delete()
+        self.assertFalse(Preferences.objects.exists())
