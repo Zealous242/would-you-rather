@@ -60,6 +60,8 @@
 /* The theme button, fixed in the bottom left. The page leaves room below
    its content so the button never sits over the last of it. */
 body { padding-bottom: 76px; }
+.theme-button-hidden .theme-toggle { display: none; }
+.theme-button-hidden body { padding-bottom: 0; }
 .theme-toggle { position: fixed; z-index: 20; left: 16px; bottom: 16px; margin: 0; }
 .theme-toggle button {
   display: grid;
