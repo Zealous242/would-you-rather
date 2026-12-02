@@ -1,5 +1,5 @@
-// The button in the bottom left switches between light and dark at once,
-// then saves the choice in the background.
+// The button in the bottom left, or the T key, switches between light and
+// dark at once, then saves the choice in the background.
 (() => {
   const form = document.querySelector(".theme-toggle");
   if (!form) return;
@@ -15,7 +15,7 @@
     const next = showingDark() ? "light" : "dark";
     button.value = next;
     button.setAttribute("aria-label", `Switch to ${next} theme`);
-    button.title = `Switch to ${next} theme (press T to hide this button)`;
+    button.title = `Switch to ${next} theme (or press T)`;
   }
 
   form.addEventListener("submit", (event) => {
@@ -31,24 +31,22 @@
     }).catch(() => {}); // If it isn't saved, the page still shows the choice.
   });
 
-  // T hides the button, and brings it back. Remembered in this browser.
-  const KEY = "hideThemeButton";
+  // T switches too, just like the button.
   document.addEventListener("keydown", (event) => {
     if (event.key.toLowerCase() !== "t" || event.repeat) return;
     if (event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return;
     // Not while typing, or while a modal is open.
     if (event.target.closest?.("input, textarea, select, [contenteditable]")) return;
     if (document.querySelector("dialog[open]")) return;
-    const hide = !root.classList.contains("theme-button-hidden");
-    if (hide && form.contains(document.activeElement)) document.activeElement.blur();
-    root.classList.toggle("theme-button-hidden", hide);
-    try {
-      if (hide) localStorage.setItem(KEY, "1");
-      else localStorage.removeItem(KEY);
-    } catch {
-      // Storage can be blocked; it then just isn't remembered.
-    }
+    form.requestSubmit(button);
   });
+
+  // Tidy away the setting from when T hid this button.
+  try {
+    localStorage.removeItem("hideThemeButton");
+  } catch {
+    // Storage can be blocked, which is fine here.
+  }
 
   deviceIsDark.addEventListener("change", update);
   update();

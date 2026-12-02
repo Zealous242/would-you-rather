@@ -8,8 +8,6 @@
   <title>{% block title %}Would You Rather{% endblock %}</title>
   <link rel="icon" href="{% static 'game/favicon.svg' %}" type="image/svg+xml">
   <link rel="stylesheet" href="{% static 'game/style.css' %}">
-  {# Hide the theme button before the page shows, if T was pressed to hide it. #}
-  <script>try { if (localStorage.getItem("hideThemeButton")) document.documentElement.classList.add("theme-button-hidden"); } catch {}</script>
   <script src="{% static 'game/nav.js' %}" defer></script>
   <script src="{% static 'game/notices.js' %}" defer></script>
   <script src="{% static 'game/theme.js' %}" defer></script>
