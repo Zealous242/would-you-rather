@@ -14,6 +14,7 @@
 
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !menu.open) return;
+    event.preventDefault(); // so this press doesn't also close an alert
     menu.open = false;
     menu.querySelector("summary").focus();
   });

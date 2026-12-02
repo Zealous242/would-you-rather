@@ -1,6 +1,7 @@
 // Alerts, such as "New session started.", close by themselves after a few
-// seconds, or straight away with their x. The countdown waits while the
-// pointer or keyboard is on an alert, or the page isn't being looked at.
+// seconds, or straight away with their x or the Escape key. The countdown
+// waits while the pointer or keyboard is on an alert, or the page isn't being
+// looked at.
 (() => {
   // Chosen in account settings. 0 keeps alerts until they're closed.
   const seconds = Number(document.body.dataset.alertSeconds ?? 6);
@@ -26,6 +27,14 @@
     // In case the transition never runs, such as in a hidden tab.
     setTimeout(() => notice.remove(), 1000);
   }
+
+  // Escape closes the alerts, unless it's closing a modal or the account
+  // menu instead.
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || event.defaultPrevented) return;
+    if (document.querySelector("dialog[open], .account-menu[open]")) return;
+    document.querySelectorAll(".notice").forEach(close);
+  });
 
   document.querySelectorAll(".notice").forEach((notice) => {
     const button = document.createElement("button");
