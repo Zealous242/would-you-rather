@@ -91,7 +91,7 @@ class DeletingSeveralTests(TestCase):
         self.assertRedirects(page, LIST)
         self.assertContains(page, "3 questions deleted.")
         self.assertEqual(self.remaining(), 0)
-        self.assertEqual(Question.objects.count(), 332)
+        self.assertEqual(Question.objects.count(), 334)
         self.assertEqual(Vote.objects.get().question, kept)
 
     def test_one(self):
@@ -131,7 +131,7 @@ class DeletingSeveralTests(TestCase):
             page = send(DELETE, follow=True)
             self.assertRedirects(page, LIST)
             self.assertContains(page, "Select at least one question first.")
-        self.assertEqual(Question.objects.count(), 335)
+        self.assertEqual(Question.objects.count(), 337)
 
     def test_nonsense_ids_are_ignored(self):
         bad = ["x", "", "-1", "1.5", "²", "9" * 40, "1 OR 1=1"]
@@ -139,7 +139,7 @@ class DeletingSeveralTests(TestCase):
             self.assertIn(send(DELETE, {"ids": bad}).status_code, (302, 404))
         page = self.client.post(DELETE, {"ids": [*bad, *self.ids]}, follow=True)
         self.assertContains(page, "3 questions deleted.")
-        self.assertEqual(Question.objects.count(), 332)
+        self.assertEqual(Question.objects.count(), 334)
 
     def test_repeated_ids_count_once(self):
         page = self.client.post(DELETE, {"ids": self.ids * 2}, follow=True)
@@ -246,7 +246,7 @@ class DeletingSeveralCategoriesTests(TestCase):
         self.assertContains(page, "3 categories deleted.")
         self.assertFalse(Category.objects.filter(pk__in=self.ids).exists())
         self.assertEqual(Category.objects.count(), 12)
-        self.assertEqual(Question.objects.count(), 275)
+        self.assertEqual(Question.objects.count(), 277)
         self.assertEqual(Vote.objects.get().question.category, kept)
 
     def test_one(self):

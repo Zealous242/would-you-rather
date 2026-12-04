@@ -71,7 +71,8 @@ class CategoryTests(TestCase):
         self.assertContains(page, "15 categories")
         self.assertContains(page, "20 questions", count=9)
         self.assertContains(page, "30 questions", count=1)
-        self.assertContains(page, "25 questions", count=5)
+        self.assertContains(page, "25 questions", count=3)
+        self.assertContains(page, "26 questions", count=2)
 
     def test_add(self):
         page = self.add(follow=True)
@@ -194,7 +195,7 @@ class CategoryTests(TestCase):
         page = self.client.post(self.delete, follow=True)
         self.assertContains(page, "Category deleted.")
         self.assertEqual(Category.objects.count(), 14)
-        self.assertEqual(Question.objects.count(), 315)
+        self.assertEqual(Question.objects.count(), 317)
         self.assertEqual(Vote.objects.count(), 0)
         self.assertEqual(self.client.post(self.delete).status_code, 404)
         home = self.client.get(reverse("game:index"))
@@ -207,7 +208,7 @@ class CategoryTests(TestCase):
         self.assertContains(self.client.get(url), "It has no questions.")
         self.client.post(url)
         self.assertFalse(Category.objects.filter(pk=category.pk).exists())
-        self.assertEqual(Question.objects.count(), 335)
+        self.assertEqual(Question.objects.count(), 337)
 
     def test_moved_questions_survive_the_delete(self):
         question = self.category.questions.first()

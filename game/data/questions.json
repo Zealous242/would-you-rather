@@ -373,7 +373,8 @@
       ["Have perfect teamwork with average players", "Terrible teamwork with world-class players"],
       ["Be the greatest player of all time at one game", "Consistently rank in the top 10 across 20 different games"],
       ["Lose every match because of your teammates", "Lose every match because of your own mistakes"],
-      ["Play one game professionally for 10 years", "Become a professional gamer in a completely different game every year"]
+      ["Play one game professionally for 10 years", "Become a professional gamer in a completely different game every year"],
+      ["Have perfect aim", "Have perfect game sense"]
     ]
   },
   {
@@ -405,7 +406,8 @@
       ["Live in the futuristic world of Mass Effect", "The fantasy world of Dragon Age"],
       ["Be a race car driver in Forza Horizon", "A professional street racer in Need for Speed"],
       ["Spend a year in the world of The Sims", "Become a character in Grand Theft Auto"],
-      ["Live in a video game world where you can never die", "One where you can respawn but experience all the pain"]
+      ["Live in a video game world where you can never die", "One where you can respawn but experience all the pain"],
+      ["Live in Minecraft on Hardcore mode", "Live in GTA with realistic consequences"]
     ]
   },
   {

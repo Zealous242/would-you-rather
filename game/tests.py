@@ -23,27 +23,27 @@ class GameTests(TestCase):
 
     def test_bank_has_fifteen_categories_and_reload_adds_nothing(self):
         self.assertEqual(Category.objects.count(), 15)
-        self.assertEqual(Question.objects.count(), 335)
+        self.assertEqual(Question.objects.count(), 337)
         call_command("load_questions", "--add-missing", stdout=StringIO())
-        self.assertEqual(Question.objects.count(), 335)
+        self.assertEqual(Question.objects.count(), 337)
 
     def test_reload_only_restores_deleted_questions_when_asked(self):
         Question.objects.first().delete()
         call_command("load_questions", stdout=StringIO())
-        self.assertEqual(Question.objects.count(), 334)
+        self.assertEqual(Question.objects.count(), 336)
         call_command("load_questions", "--add-missing", stdout=StringIO())
-        self.assertEqual(Question.objects.count(), 335)
+        self.assertEqual(Question.objects.count(), 337)
 
-    def test_gaming_categories_come_from_the_markdown_file(self):
-        names = [
-            "Gaming Superpowers",
-            "Funny Gaming Scenarios",
-            "Competitive Gaming",
-            "Video Game Worlds",
-            "Brutal Gaming Dilemmas",
-        ]
-        for name in names:
-            self.assertEqual(Category.objects.get(name=name).questions.count(), 25)
+    def test_gaming_categories_have_all_their_questions(self):
+        totals = {
+            "Gaming Superpowers": 25,
+            "Funny Gaming Scenarios": 25,
+            "Competitive Gaming": 26,
+            "Video Game Worlds": 26,
+            "Brutal Gaming Dilemmas": 25,
+        }
+        for name, total in totals.items():
+            self.assertEqual(Category.objects.get(name=name).questions.count(), total)
         brutal = Category.objects.get(slug="brutal-gaming-dilemmas")
         # Split at the first "or", as the option itself has one in it.
         self.assertTrue(
@@ -66,7 +66,7 @@ class GameTests(TestCase):
             stdout=StringIO(),
         )
         # The two categories are back, after every other one...
-        self.assertEqual(Question.objects.count(), 334)
+        self.assertEqual(Question.objects.count(), 336)
         highest = Category.objects.exclude(slug__in=["gaming-superpowers", "video-game-worlds"])
         highest = max(c.order for c in highest)
         self.assertEqual(
@@ -103,8 +103,8 @@ class GameTests(TestCase):
         self.assertEqual(got, wanted)
 
     def test_no_category_draws_on_every_category_without_repeats(self):
-        data = [self.ask().json() for _ in range(335)]
-        self.assertEqual(len({d["id"] for d in data}), 335)
+        data = [self.ask().json() for _ in range(337)]
+        self.assertEqual(len({d["id"] for d in data}), 337)
         self.assertEqual(len({d["category"]["slug"] for d in data}), 15)
         self.assertFalse(any(d["restarted"] for d in data))
 
