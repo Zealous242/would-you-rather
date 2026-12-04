@@ -50,13 +50,13 @@ class CategoryTests(TestCase):
                     fetch_redirect_response=False,
                 )
                 self.assertEqual(getattr(player, method)(url).status_code, 403)
-        self.assertEqual(Category.objects.count(), 10)
+        self.assertEqual(Category.objects.count(), 15)
 
     def test_changes_need_a_csrf_token(self):
         strict = Client(enforce_csrf_checks=True)
         strict.force_login(self.moderator)
         self.assertEqual(strict.post(self.delete).status_code, 403)
-        self.assertEqual(Category.objects.count(), 10)
+        self.assertEqual(Category.objects.count(), 15)
 
     def test_deleting_also_needs_permission_to_delete_questions(self):
         user = User.objects.create_user("partial")
@@ -68,15 +68,17 @@ class CategoryTests(TestCase):
 
     def test_list_shows_categories_and_totals(self):
         page = self.client.get(LIST)
-        self.assertContains(page, "10 categories")
-        self.assertContains(page, "20 questions", count=10)
+        self.assertContains(page, "15 categories")
+        self.assertContains(page, "20 questions", count=9)
+        self.assertContains(page, "30 questions", count=1)
+        self.assertContains(page, "25 questions", count=5)
 
     def test_add(self):
         page = self.add(follow=True)
         self.assertRedirects(page, LIST)
         self.assertContains(page, "Category added.")
         category = Category.objects.get(name="Sports & Games")
-        self.assertEqual((category.slug, category.order), ("sports-games", 10))
+        self.assertEqual((category.slug, category.order), ("sports-games", 15))
         self.assertEqual(Category.objects.last(), category)
 
     def test_question_can_be_added_to_a_new_category_and_played(self):
@@ -106,7 +108,7 @@ class CategoryTests(TestCase):
         for name in ("", "   ", "FOOD & drink", "x" * 81):
             with self.subTest(name):
                 self.assertContains(self.add(name), "errorlist", count=1)
-        self.assertEqual(Category.objects.count(), 10)
+        self.assertEqual(Category.objects.count(), 15)
 
     def test_slugs_are_always_unique(self):
         for name in ("Food Drink", "Food, Drink", "日本", "中国", "y" * 80):
@@ -191,8 +193,8 @@ class CategoryTests(TestCase):
         self.assertTrue(Category.objects.filter(pk=self.category.pk).exists())
         page = self.client.post(self.delete, follow=True)
         self.assertContains(page, "Category deleted.")
-        self.assertEqual(Category.objects.count(), 9)
-        self.assertEqual(Question.objects.count(), 180)
+        self.assertEqual(Category.objects.count(), 14)
+        self.assertEqual(Question.objects.count(), 315)
         self.assertEqual(Vote.objects.count(), 0)
         self.assertEqual(self.client.post(self.delete).status_code, 404)
         home = self.client.get(reverse("game:index"))
@@ -205,7 +207,7 @@ class CategoryTests(TestCase):
         self.assertContains(self.client.get(url), "It has no questions.")
         self.client.post(url)
         self.assertFalse(Category.objects.filter(pk=category.pk).exists())
-        self.assertEqual(Question.objects.count(), 200)
+        self.assertEqual(Question.objects.count(), 335)
 
     def test_moved_questions_survive_the_delete(self):
         question = self.category.questions.first()
@@ -383,7 +385,7 @@ class CategoryPageTests(TestCase):
             url = reverse("moderation:category", args=[category.pk])
             self.assertContains(page, f'<a href="{url}">', count=1)
             questions = self.client.get(url).context["page_obj"]
-            self.assertEqual(len(questions), 20)
+            self.assertEqual(len(questions), min(category.questions.count(), 25))
             self.assertEqual({q.category for q in questions}, {category})
 
     def test_page_is_about_the_category(self):

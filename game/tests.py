@@ -21,18 +21,67 @@ class GameTests(TestCase):
             reverse("game:vote", args=[question.pk]), {"choice": choice}
         )
 
-    def test_bank_has_ten_categories_and_reload_adds_nothing(self):
-        self.assertEqual(Category.objects.count(), 10)
-        self.assertEqual(Question.objects.count(), 200)
+    def test_bank_has_fifteen_categories_and_reload_adds_nothing(self):
+        self.assertEqual(Category.objects.count(), 15)
+        self.assertEqual(Question.objects.count(), 335)
         call_command("load_questions", "--add-missing", stdout=StringIO())
-        self.assertEqual(Question.objects.count(), 200)
+        self.assertEqual(Question.objects.count(), 335)
 
     def test_reload_only_restores_deleted_questions_when_asked(self):
         Question.objects.first().delete()
         call_command("load_questions", stdout=StringIO())
-        self.assertEqual(Question.objects.count(), 199)
+        self.assertEqual(Question.objects.count(), 334)
         call_command("load_questions", "--add-missing", stdout=StringIO())
-        self.assertEqual(Question.objects.count(), 200)
+        self.assertEqual(Question.objects.count(), 335)
+
+    def test_gaming_categories_come_from_the_markdown_file(self):
+        names = [
+            "Gaming Superpowers",
+            "Funny Gaming Scenarios",
+            "Competitive Gaming",
+            "Video Game Worlds",
+            "Brutal Gaming Dilemmas",
+        ]
+        for name in names:
+            self.assertEqual(Category.objects.get(name=name).questions.count(), 25)
+        brutal = Category.objects.get(slug="brutal-gaming-dilemmas")
+        # Split at the first "or", as the option itself has one in it.
+        self.assertTrue(
+            brutal.questions.filter(
+                option_a="Know every secret and ending before playing",
+                option_b="Never be able to look up a guide, walkthrough or tutorial again",
+            ).exists()
+        )
+
+    def test_category_option_loads_only_those_categories(self):
+        deleted = Question.objects.filter(category__slug="food-drink").first()
+        deleted.delete()
+        gaming = Category.objects.filter(slug__in=["gaming-superpowers", "video-game-worlds"])
+        Question.objects.filter(category__in=gaming).delete()
+        gaming.delete()
+        call_command(
+            "load_questions",
+            "--category", "gaming-superpowers",
+            "--category", "video-game-worlds",
+            stdout=StringIO(),
+        )
+        # The two categories are back, after every other one...
+        self.assertEqual(Question.objects.count(), 334)
+        highest = Category.objects.exclude(slug__in=["gaming-superpowers", "video-game-worlds"])
+        highest = max(c.order for c in highest)
+        self.assertEqual(
+            sorted(Category.objects.filter(slug__in=["gaming-superpowers", "video-game-worlds"])
+                   .values_list("order", flat=True)),
+            [highest + 1, highest + 2],
+        )
+        # ...but the deleted question from another category isn't.
+        self.assertFalse(Question.objects.filter(pk=deleted.pk).exists())
+
+    def test_category_option_refuses_unknown_slugs(self):
+        from django.core.management.base import CommandError
+
+        with self.assertRaisesMessage(CommandError, "nope"):
+            call_command("load_questions", "--category", "nope", stdout=StringIO())
 
     def test_index_lists_every_category(self):
         response = self.client.get(reverse("game:index"))
@@ -54,9 +103,9 @@ class GameTests(TestCase):
         self.assertEqual(got, wanted)
 
     def test_no_category_draws_on_every_category_without_repeats(self):
-        data = [self.ask().json() for _ in range(200)]
-        self.assertEqual(len({d["id"] for d in data}), 200)
-        self.assertEqual(len({d["category"]["slug"] for d in data}), 10)
+        data = [self.ask().json() for _ in range(335)]
+        self.assertEqual(len({d["id"] for d in data}), 335)
+        self.assertEqual(len({d["category"]["slug"] for d in data}), 15)
         self.assertFalse(any(d["restarted"] for d in data))
 
     def test_exhausted_pool_restarts_without_immediate_repeat(self):
