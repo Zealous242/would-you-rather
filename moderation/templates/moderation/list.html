@@ -6,7 +6,8 @@
 {% block scripts %}<script src="{% static 'game/modal.js' %}" defer></script>
   <script src="{% static 'moderation/rows.js' %}" defer></script>
   <script src="{% static 'moderation/select.js' %}" defer></script>
-  <script src="{% static 'history/time.js' %}" defer></script>{% endblock %}
+  <script src="{% static 'history/time.js' %}" defer></script>
+  <script src="{% static 'moderation/live.js' %}" defer></script>{% endblock %}
 
 {% block content %}
 <main class="moderate">
@@ -17,14 +18,14 @@
       <h1>{% if category %}{{ category.name }}{% else %}Moderate questions{% endif %}</h1>
       {% if category.description %}<p class="meta">{{ category.description }}</p>{% endif %}
     </div>
-    {% if rows %}<a class="button" data-modal="add-dialog" href="{% url 'moderation:add' %}?{% if category %}category={{ category.slug }}&amp;{% endif %}next={{ request.get_full_path|urlencode:'' }}">Add questions</a>{% endif %}
+    {% if rows %}<a class="button" id="add-link" data-live data-modal="add-dialog" href="{% url 'moderation:add' %}?{% if category %}category={{ category.slug }}&amp;{% endif %}next={{ request.get_full_path|urlencode:'' }}">Add questions</a>{% endif %}
   </div>
 
   {% if messages %}
   <div role="status">{% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}</div>
   {% endif %}
 
-  <form class="filters{% if not category %} wide{% endif %}" method="get" role="search">
+  <form class="filters{% if not category %} wide{% endif %}" method="get" role="search" data-live-search>
     <div class="field">
       <label for="filter-q">Search</label>
       <input type="search" id="filter-q" name="q" value="{{ request.GET.q }}">
@@ -60,6 +61,7 @@
     <button class="button outline" type="submit">Apply</button>
   </form>
 
+  <div id="results" data-live>
   <p class="count">{{ paginator.count }} question{{ paginator.count|pluralize }}{% if request.GET.q or request.GET.status or request.GET.sort or request.GET.category and not category %}. <a href="{{ request.path }}">Clear sorting and filters</a>{% endif %}</p>
 
   {% if page_obj.object_list and perms.game.delete_question %}
@@ -95,6 +97,7 @@
     {% if page_obj.has_next %}<a href="{% querystring page=page_obj.next_page_number %}">Next</a>{% endif %}
   </nav>
   {% endif %}
+  </div>
 </main>
 
 {% if rows %}

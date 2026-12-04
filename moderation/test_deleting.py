@@ -164,6 +164,18 @@ class DeletingSeveralTests(TestCase):
             self.assertContains(page, "moderation/select.js")
             self.assertContains(page, 'id="delete-selected"', count=1)
 
+    def test_lists_update_as_you_search(self):
+        category = reverse("moderation:category", args=[self.category.pk])
+        for url in (LIST, category, reverse("moderation:categories")):
+            page = self.client.get(url, {"q": "x"})
+            self.assertContains(page, "moderation/live.js")
+            self.assertContains(page, "data-live-search")
+            self.assertContains(page, '<div id="results" data-live>', count=1)
+        # The add form's way back to the list is kept up to date too.
+        page = self.client.get(LIST, {"q": "x"})
+        self.assertContains(page, 'id="add-link" data-live')
+        self.assertContains(page, 'id="add-next" name="next" value="/moderate/?q=x" data-live')
+
     def test_no_boxes_when_nothing_is_listed(self):
         page = self.client.get(LIST, {"q": "no such question"})
         self.assertNotContains(page, "delete-selected")

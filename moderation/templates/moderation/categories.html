@@ -5,7 +5,8 @@
 {% block scripts %}<script src="{% static 'game/modal.js' %}" defer></script>
   <script src="{% static 'moderation/rows.js' %}" defer></script>
   <script src="{% static 'moderation/select.js' %}" defer></script>
-  <script src="{% static 'history/time.js' %}" defer></script>{% endblock %}
+  <script src="{% static 'history/time.js' %}" defer></script>
+  <script src="{% static 'moderation/live.js' %}" defer></script>{% endblock %}
 
 {% block content %}
 <main class="moderate">
@@ -19,7 +20,7 @@
   <div role="status">{% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}</div>
   {% endif %}
 
-  <form class="filters" method="get" role="search">
+  <form class="filters" method="get" role="search" data-live-search>
     <div class="field">
       <label for="filter-q">Search</label>
       <input type="search" id="filter-q" name="q" value="{{ request.GET.q }}">
@@ -44,6 +45,7 @@
     <button class="button outline" type="submit">Apply</button>
   </form>
 
+  <div id="results" data-live>
   <p class="count">{{ categories|length }} categor{{ categories|length|pluralize:"y,ies" }}{% if request.GET.q or request.GET.status or request.GET.sort %}. <a href="{% url 'moderation:categories' %}">Clear sorting and filters</a>{% endif %}</p>
 
   {% if categories and perms.game.delete_category and perms.game.delete_question %}
@@ -74,6 +76,7 @@
     <li>{% if request.GET.q or request.GET.status %}No categories match. Try a different search, or clear the filters.{% else %}There are no categories. Add one to start building the game.{% endif %}</li>
     {% endfor %}
   </ul>
+  </div>
 </main>
 
 {% include "game/_change_dialog.html" %}

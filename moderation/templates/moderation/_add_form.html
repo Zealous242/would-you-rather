@@ -4,7 +4,7 @@
   {% csrf_token %}
   {# The first button is the one Enter presses, so it has to be this. #}
   <button type="submit" hidden></button>
-  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  {% if next %}<input type="hidden" id="add-next" name="next" value="{{ next }}" data-live>{% endif %}
   {% if too_many %}<ul class="errorlist nonfield" role="alert"><li>You can add up to {{ max_rows }} questions at a time.</li></ul>{% endif %}
   <div class="field">
     <label for="{{ first.category.id_for_label }}">Category</label>
