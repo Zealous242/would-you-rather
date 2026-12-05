@@ -6,7 +6,7 @@ from django.core.management import CommandError, call_command
 from django.test import Client, TestCase
 from django.urls import reverse
 
-from game.bank import QUESTIONS, in_category
+from game.bank import QUESTIONS, in_category, matching
 from game.models import Category, Question, Vote
 
 User = get_user_model()
@@ -185,7 +185,7 @@ class ModerationTests(TestCase):
 
         self.assertEqual(found(), QUESTIONS)
         self.assertEqual(found(category="food-drink"), in_category("food-drink"))
-        self.assertEqual(found(q="CHOCOLATE", category="food-drink"), 3)
+        self.assertEqual(found(q="CHOCOLATE", category="food-drink"), matching("food-drink", "chocolate"))
         self.assertEqual(found(q="no such question"), 0)
         Question.objects.filter(pk=self.question.pk).update(is_active=False)
         self.assertEqual(found(status="hidden"), 1)
@@ -236,8 +236,8 @@ class ModerationTests(TestCase):
     def test_edit_and_delete_links_open_in_the_modal(self):
         page = self.client.get(LIST, {"category": "food-drink"})
         self.assertContains(page, 'id="change-dialog" data-load', count=1)
-        # An edit and a delete link for each of the 20 questions.
-        self.assertContains(page, 'data-modal="change-dialog" href=', count=2 * in_category("food-drink"))
+        # An edit and a delete link for each question on the first page.
+        self.assertContains(page, 'data-modal="change-dialog" href=', count=2 * min(in_category("food-drink"), 25))
         self.assertContains(page, f'href="{self.edit}?next=')
         self.assertContains(page, f'href="{self.delete}?next=')
 

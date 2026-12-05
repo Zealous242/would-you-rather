@@ -15,3 +15,10 @@ CATEGORIES = len(DATA)
 def in_category(slug):
     """How many bundled questions the category with this slug has."""
     return len(next(entry for entry in DATA if entry["slug"] == slug)["questions"])
+
+
+def matching(slug, word):
+    """How many bundled questions in the category mention the word, ignoring case."""
+    entry = next(entry for entry in DATA if entry["slug"] == slug)
+    word = word.lower()
+    return sum(word in f"{a} {b}".lower() for a, b in entry["questions"])

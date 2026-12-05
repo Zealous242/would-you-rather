@@ -159,7 +159,7 @@ class DeletingSeveralTests(TestCase):
 
     def test_both_lists_have_boxes(self):
         category = reverse("moderation:category", args=[self.category.pk])
-        for url, count in ((LIST, 25), (category, in_category("food-drink"))):
+        for url, count in ((LIST, 25), (category, min(in_category("food-drink"), 25))):
             page = self.client.get(url)
             self.assertContains(page, 'class="pick"', count=count)
             self.assertContains(page, "moderation/select.js")

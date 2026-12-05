@@ -9,7 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import escape
 
-from game.bank import CATEGORIES, QUESTIONS, in_category
+from game.bank import CATEGORIES, QUESTIONS, in_category, matching
 from game.models import Category, Question, Vote
 
 from .sorting import CATEGORY_SORTS
@@ -445,9 +445,12 @@ class CategoryPageTests(TestCase):
             return [q.pk for q in self.client.get(self.url, params).context["page_obj"]]
 
         self.assertEqual(found(status="hidden"), [self.question.pk])
-        self.assertEqual(len(found(q="chocolate")), 3)
-        first, last = found(sort="created"), found(sort="-created")
-        self.assertEqual(first, last[::-1])
+        self.assertEqual(len(found(q="chocolate")), min(matching("food-drink", "chocolate"), 25))
+        def ordered(sort):
+            page = self.client.get(self.url, {"sort": sort})
+            return [q.pk for q in page.context["paginator"].object_list]
+
+        self.assertEqual(ordered("created"), ordered("-created")[::-1])
         page = self.client.get(self.url, {"sort": "name"})
         self.assertContains(page, f'<a href="{self.url}">Clear sorting and filters')
 
@@ -468,6 +471,9 @@ class CategoryPageTests(TestCase):
             Question.objects.create(
                 category=self.category, option_a=f"extra {i}", option_b="b"
             )
-        self.assertContains(self.client.get(self.url), "Page 1 of 2")
-        page = self.client.get(self.url, {"page": 2})
-        self.assertEqual(len(page.context["page_obj"]), in_category("food-drink") + 10 - 25)
+        total = in_category("food-drink") + 10
+        pages = -(-total // 25)
+        self.assertContains(self.client.get(self.url), f"Page 1 of {pages}")
+        page = self.client.get(self.url, {"page": pages})
+        self.assertEqual(len(page.context["page_obj"]), total - 25 * (pages - 1))
+        self.assertEqual({q.category for q in page.context["page_obj"]}, {self.category})
