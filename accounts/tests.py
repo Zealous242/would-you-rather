@@ -162,7 +162,8 @@ class AccountTests(TestCase):
             Vote.objects.create(question=question, user=self.user, choice="a")
         self.log_in()
         self.assertContains(
-            self.client.get(reverse("game:index")), '<strong id="answered">19</strong>'
+            self.client.get(reverse("game:index")),
+            f'<strong id="answered">{questions.count() - 1}</strong>',
         )
         url, ask = reverse("game:next_question"), {"category": "food-drink"}
         self.assertEqual(self.client.get(url, ask).json()["id"], questions[0].pk)

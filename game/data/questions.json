@@ -23,7 +23,19 @@
       ["Live in a world where dragons are real", "Live in a world where everyone has a spaceship"],
       ["Know everything on the internet without a device", "Control every electronic device with your mind"],
       ["Have a superpower nobody believes you have", "Have no powers, but have everyone believe you do"],
-      ["Remember every one of your past lives", "Glimpse one day from your next life"]
+      ["Remember every one of your past lives", "Glimpse one day from your next life"],
+      ["Be able to fly", "Be invisible"],
+      ["Always know when someone is lying", "Always know exactly what someone is thinking"],
+      ["Know every language in the world", "Be able to play every musical instrument perfectly"],
+      ["Have perfect memory", "Have an IQ of 200"],
+      ["Have the ability to teleport anywhere instantly", "Be able to stop time whenever you want"],
+      ["Be able to breathe underwater", "Survive in outer space without a spacesuit"],
+      ["Have a rewind button for your life", "A fast-forward button"],
+      ["Be able to instantly master any skill", "Instantly forget any bad memory"],
+      ["Be able to read minds", "Predict the future one day ahead"],
+      ["Be able to control the weather", "Control gravity"],
+      ["Be able to instantly learn anything by reading it once", "Never forget anything you've learned"],
+      ["Be able to read everyone's thoughts", "Let everyone read yours"]
     ]
   },
   {
@@ -50,7 +62,13 @@
       ["Have $1 million to spend only on yourself", "Have $1 million to spend only on other people"],
       ["Earn a dollar for every step you take", "Earn $20 for every new person you meet"],
       ["Have your bank balance printed on your shirt", "Have your last ten purchases read aloud wherever you go"],
-      ["Have unlimited money but only one hour of free time a day", "Have an average income and only work one day a week"]
+      ["Have unlimited money but only one hour of free time a day", "Have an average income and only work one day a week"],
+      ["Have unlimited money but never be able to travel", "Travel anywhere for free but never have more than enough money to get by"],
+      ["Win the lottery tomorrow", "Have your dream job guaranteed for life"],
+      ["Have a personal chef", "A personal chauffeur"],
+      ["Have £10 million but never use social media again", "Keep social media but never become wealthy"],
+      ["Be incredibly wealthy but lonely", "Financially average with amazing friends and family"],
+      ["Have unlimited money but only five years left to live", "Live to 100 with just enough money to get by"]
     ]
   },
   {
@@ -77,7 +95,10 @@
       ["Have unlimited free snacks, but no full meals", "Have three perfect meals a day, but no snacks"],
       ["Eat a fried tarantula", "Eat fermented shark"],
       ["Be able to taste only your first bite of each meal", "Be able to taste only your last bite of each meal"],
-      ["Have to cook every meal from scratch", "Have to eat every meal from a can"]
+      ["Have to cook every meal from scratch", "Have to eat every meal from a can"],
+      ["Lose your sense of taste", "Lose your sense of smell"],
+      ["Only eat pizza with a spoon", "Soup with a fork"],
+      ["Give up chocolate forever", "Give up crisps forever"]
     ]
   },
   {
@@ -104,7 +125,17 @@
       ["Lick the floor of a bus", "Lick the bottom of your own shoe"],
       ["Have toenails that grow an inch a day", "Have ear wax that glows in the dark"],
       ["Shed your skin like a snake once a year", "Molt all your hair like a dog twice a year"],
-      ["Walk barefoot through a field of slugs", "Sit for an hour in a bath of cold spaghetti"]
+      ["Walk barefoot through a field of slugs", "Sit for an hour in a bath of cold spaghetti"],
+      ["Fight one horse-sized duck", "100 duck-sized horses"],
+      ["Have spaghetti for hair", "Maple syrup for sweat"],
+      ["Have hiccups for the rest of your life", "Have to sneeze every time someone says your name"],
+      ["Always have wet socks", "Always have popcorn stuck in your teeth"],
+      ["Have a laugh that sounds like a goat", "A sneeze that sounds like a car horn"],
+      ["Always smell like garlic", "Always smell like fish and chips"],
+      ["Have eyebrows that grow 30 cm overnight", "Fingernails that grow every time you laugh"],
+      ["Be chased by an angry goose once a week", "Step on a Lego brick every morning"],
+      ["Burp glitter", "Fart confetti"],
+      ["Have your ringtone play every time you laugh", "Have your alarm sound every time you yawn"]
     ]
   },
   {
@@ -131,7 +162,22 @@
       ["Get caught talking to yourself", "Get caught practicing a conversation in the mirror"],
       ["Explain a joke to a silent room", "Laugh at a joke you clearly didn't get and be asked to explain it"],
       ["Have your autocorrect always change one random word", "Have your phone always reply-all"],
-      ["Be 30 minutes early to every party", "Be two hours late to every party"]
+      ["Be 30 minutes early to every party", "Be two hours late to every party"],
+      ["Be the funniest person in every room", "The smartest person in every room"],
+      ["Only be able to whisper", "Only be able to shout"],
+      ["Always have the perfect comeback", "Always tell the funniest joke"],
+      ["Have to sing everything you say", "Dance everywhere you go"],
+      ["Only be able to communicate through animal noises", "Only be able to speak in rhymes"],
+      ["Accidentally send every text to your mum", "Have your search history displayed on a billboard"],
+      ["Have to wear clown shoes every day", "A superhero cape to every formal event"],
+      ["Always laugh at serious moments", "Cry every time someone tells a joke"],
+      ["Have to announce everything you're doing like a sports commentator", "Have your life narrated by David Attenborough"],
+      ["Wear a fancy suit to the beach", "Wear swimwear to a wedding"],
+      ["Have a rewind button for awkward moments", "A mute button for annoying people"],
+      ["Be unable to stop doing finger guns", "Have to wink every time you say hello"],
+      ["Always have to skip instead of walk", "Crawl whenever you're indoors"],
+      ["Have a duck that loudly announces your arrival", "A parrot that tells everyone your embarrassing stories"],
+      ["Lose every game you play", "Have everyone accuse you of cheating whenever you win"]
     ]
   },
   {
@@ -158,7 +204,42 @@
       ["Know what everyone truly thinks of you", "Have everyone know what you truly think of them"],
       ["Always follow your head", "Always follow your heart"],
       ["Get justice for a wrong done to you", "Be able to forgive it completely"],
-      ["Discover that the universe is a simulation", "Discover that humans are alone in the universe"]
+      ["Discover that the universe is a simulation", "Discover that humans are alone in the universe"],
+      ["Be famous for an incredible invention", "Be famous for an amazing work of art"],
+      ["Know how your life will end", "Never know what the future holds"],
+      ["Always have perfect luck", "Always make the perfect decision"],
+      ["Relive your favourite day every year", "Experience one brand-new adventure every year"],
+      ["Know the exact purpose of your life", "Discover it gradually through experience"],
+      ["Live a short life filled with extraordinary adventures", "A long life filled with peace and stability"],
+      ["Be remembered by everyone after you die", "Be forgotten but have lived a truly happy life"],
+      ["Always make the right decision", "Learn something valuable from every mistake"],
+      ["Change one event from your past", "See one event from your future"],
+      ["Love someone deeply who doesn't love you back", "Be loved deeply by someone you can't love"],
+      ["Have one lifelong best friend", "Many meaningful friendships throughout your life"],
+      ["Always know what people truly think of you", "Never care what anyone thinks of you"],
+      ["Forgive everyone who has hurt you", "Be forgiven by everyone you've hurt"],
+      ["Always tell the truth", "Always hear the truth from others"],
+      ["Know every fact in the world", "Understand the meaning behind everything"],
+      ["Have unlimited intelligence", "Unlimited empathy"],
+      ["Know the answer to every scientific question", "Every philosophical question"],
+      ["Be the wisest person alive", "The happiest person alive"],
+      ["Pause time whenever you wanted", "Relive one day of your life once every year"],
+      ["Remember every detail of your life", "Only remember your happiest moments"],
+      ["Live forever but never age", "Age normally but leave a lasting legacy"],
+      ["Experience every historical event", "Every future breakthrough"],
+      ["Eliminate all suffering in the world", "Ensure everyone experiences true happiness at least once"],
+      ["Sacrifice your dreams to help others", "Achieve your dreams knowing others might suffer because of it"],
+      ["Be completely free but alone", "Deeply connected to others but never truly independent"],
+      ["Have every question you've ever asked answered", "Have the ability to ask one perfect question"],
+      ["Know with certainty what happens after death", "Never know but live without fear of it"],
+      ["Relive your most embarrassing day every year", "Never experience your happiest memory again"],
+      ["Lose your best friend", "Lose your dream job"],
+      ["Be famous for something you hate", "Unknown for something you love"],
+      ["Achieve every goal you've ever had", "Always enjoy the journey, even if you never reach the goal"],
+      ["Be the smartest person alive", "The kindest person alive"],
+      ["Restart your life with all your current memories", "Continue your life without ever knowing what could have been"],
+      ["Have one wish granted today", "Know you'll get three wishes in 30 years"],
+      ["Live forever and watch everyone else age", "Live a normal lifespan knowing you'll eventually leave everyone behind"]
     ]
   },
   {
@@ -185,7 +266,9 @@
       ["Only play video games from before 2000", "Only watch movies from before 2000"],
       ["Have a catchy song stuck in your head forever", "Never be able to remember a tune"],
       ["Be famous for a catchphrase you hate", "Be famous for a dance you can't do"],
-      ["Rewrite the ending of your favorite series", "Get one more season of it exactly as it was"]
+      ["Rewrite the ending of your favorite series", "Get one more season of it exactly as it was"],
+      ["Live in your favourite fictional world", "Have your favourite fictional character become your best friend"],
+      ["Live in a world without music", "Live in a world without books"]
     ]
   },
   {
@@ -222,7 +305,33 @@
       ["Be able to see every person who will ever fall in love with you", "See every person you will ever fall in love with"],
       ["Lose all memories of someone you deeply love", "Remember everything about them but never be able to see them again"],
       ["Have a partner who tells you every uncomfortable truth", "One who protects your feelings by occasionally lying"],
-      ["Find out that your lifelong partner settled for you", "Find out that they secretly believe they could have been happier with someone else"]
+      ["Find out that your lifelong partner settled for you", "Find out that they secretly believe they could have been happier with someone else"],
+      ["Plan every date", "Be surprised every date"],
+      ["Receive handwritten love letters", "Surprise gifts"],
+      ["Watch the sunrise together", "Watch the sunset together"],
+      ["Go on a dream holiday together", "Buy your dream home together"],
+      ["Have a partner who makes you laugh constantly", "One who always gives the best advice"],
+      ["Have your partner steal your fries", "Your hoodie"],
+      ["Accidentally send a flirty text to your boss", "Call your partner by your ex's name"],
+      ["Have your partner choose every film", "Every restaurant"],
+      ["Be stuck on a 12-hour flight with your partner", "Go on a 12-hour road trip together"],
+      ["Have matching outfits every weekend", "Matching phone wallpapers forever"],
+      ["Know exactly when you'll meet your soulmate", "Never know if you've already met them"],
+      ["Fall in love quickly", "Slowly over time"],
+      ["Have a relationship with amazing chemistry", "Perfect communication"],
+      ["Always agree with your partner", "Always win every argument"],
+      ["Travel the world with your partner", "Build a successful business together"],
+      ["Have a partner who loves cooking", "One who loves travelling"],
+      ["Never celebrate Valentine's Day again", "Never celebrate your anniversary"],
+      ["Have one unforgettable date every year", "A small romantic date every week"],
+      ["Have to share your location with your partner forever", "Share your entire browsing history"],
+      ["Go one month without kissing", "One month without texting each other"],
+      ["Forget your partner's birthday", "Forget your anniversary"],
+      ["Have your partner read all your messages", "All your photos"],
+      ["Never fall in love", "Fall in love once and have your heart broken forever"],
+      ["Have one soulmate who lives on the other side of the world", "Never know if soulmates exist"],
+      ["Always win every argument with your partner", "Never argue at all"],
+      ["Have your partner remember every mistake you've made", "Forget every special moment you've shared"]
     ]
   },
   {
@@ -249,7 +358,9 @@
       ["Swim with sharks", "Run with bulls"],
       ["Only take vacations in summer heat", "Only take vacations in deep snow"],
       ["Find a lost city, but tell no one", "Be famous for finding one that was already on the map"],
-      ["Have a free flight anywhere, but leave in one hour", "Have a half-price flight anywhere, whenever you like"]
+      ["Have a free flight anywhere, but leave in one hour", "Have a half-price flight anywhere, whenever you like"],
+      ["Live at the beach", "Live in the mountains"],
+      ["Explore the deepest part of the ocean", "Travel to Mars"]
     ]
   },
   {
@@ -276,7 +387,10 @@
       ["Find a treasure map", "Find a magic wand"],
       ["Have a monkey as your best friend", "Have a parrot as your best friend"],
       ["Build the world's biggest sandcastle", "Build the world's tallest block tower"],
-      ["Wear your pajamas to school every day", "Wear a superhero costume to school every day"]
+      ["Wear your pajamas to school every day", "Wear a superhero costume to school every day"],
+      ["Have a pet dragon", "Have a pet dinosaur"],
+      ["Have a pet penguin that follows you everywhere", "A pet monkey that constantly steals your belongings"],
+      ["Have a tiny elephant as a roommate", "A giant hamster as a pet"]
     ]
   }
 ,
@@ -309,7 +423,11 @@
       ["Be able to see the future actions of your opponents", "Read their current strategy"],
       ["Have an AI companion that makes perfect decisions", "A human companion with unlimited skills"],
       ["Bring one video game ability into real life", "Bring one video game item into real life"],
-      ["Be able to enter any video game", "Bring any video game character into the real world"]
+      ["Be able to enter any video game", "Bring any video game character into the real world"],
+      ["Have unlimited gaming time", "Unlimited gaming skill"],
+      ["Have infinite health", "Infinite money in every game"],
+      ["Unlock every achievement instantly", "Earn every achievement legitimately"],
+      ["Have one overpowered weapon", "Every useful item in the game"]
     ]
   },
   {
@@ -341,7 +459,10 @@
       ["Have to play every game with a baby controller", "A controller twice the normal size"],
       ["Have your character's health bar replaced with a percentage of your real-life energy", "Your character's dialogue replaced with your actual thoughts"],
       ["Have to explain every gaming decision to your parents", "Have your parents commentate every match"],
-      ["Have a permanent 10-second delay between pressing a button and your character responding", "Have every button randomly perform a different action"]
+      ["Have a permanent 10-second delay between pressing a button and your character responding", "Have every button randomly perform a different action"],
+      ["Rage quit every game", "Always lose in the final round"],
+      ["Have your mum walk in during every cutscene", "Your internet disconnect during every boss fight"],
+      ["Always play with a squeaky microphone", "Have loud background music picked up by your mic"]
     ]
   },
   {
@@ -374,7 +495,13 @@
       ["Be the greatest player of all time at one game", "Consistently rank in the top 10 across 20 different games"],
       ["Lose every match because of your teammates", "Lose every match because of your own mistakes"],
       ["Play one game professionally for 10 years", "Become a professional gamer in a completely different game every year"],
-      ["Have perfect aim", "Have perfect game sense"]
+      ["Have perfect aim", "Have perfect game sense"],
+      ["Never lose a game again", "Always be the funniest player in your squad"],
+      ["Have your teammates blame you for every loss", "Never get credit for any win"],
+      ["Always have amazing teammates", "Always face easy opponents"],
+      ["Be a famous streamer", "A professional esports player"],
+      ["Always win with your friends", "Always carry random teammates to victory"],
+      ["Unlock every cosmetic item", "Reach the highest rank in every game you play"]
     ]
   },
   {
@@ -407,7 +534,8 @@
       ["Be a race car driver in Forza Horizon", "A professional street racer in Need for Speed"],
       ["Spend a year in the world of The Sims", "Become a character in Grand Theft Auto"],
       ["Live in a video game world where you can never die", "One where you can respawn but experience all the pain"],
-      ["Live in Minecraft on Hardcore mode", "Live in GTA with realistic consequences"]
+      ["Live in Minecraft on Hardcore mode", "Live in GTA with realistic consequences"],
+      ["Live inside your favourite RPG", "Your favourite open-world game"]
     ]
   },
   {
@@ -439,7 +567,40 @@
       ["Have to play every game without sound", "Without being able to see the minimap"],
       ["Be forced to use the worst weapon in every game", "Have the worst character statistics in every game"],
       ["Never be able to pause a game", "Never be able to save a game"],
-      ["Give up gaming for five years to receive every game ever made afterwards", "Continue gaming normally but never play a newly released game again"]
+      ["Give up gaming for five years to receive every game ever made afterwards", "Continue gaming normally but never play a newly released game again"],
+      ["Play one game for the rest of your life", "Never play the same game twice"],
+      ["Accidentally delete your favourite save file", "Lose access to your favourite game for a year"],
+      ["Have to complete every game without dying", "Restart every game whenever you make a mistake"]
+    ]
+  }
+,
+  {
+    "slug": "everyday-life",
+    "name": "Everyday Life",
+    "description": "Sleep, screens, chores and being on time",
+    "questions": [
+      ["Never have to sleep again", "Never have to eat again"],
+      ["Live without the internet", "Live without your smartphone"],
+      ["Always be 10 minutes early", "Always be 10 minutes late"],
+      ["Give up all social media forever", "Never watch TV or movies again"],
+      ["Never have to do housework again", "Never have to work another day in your life"],
+      ["Have one extra hour every day", "Need only four hours of sleep each night"],
+      ["Live in the countryside", "In the middle of a busy city"],
+      ["Never use the internet again", "Never travel again"]
+    ]
+  }
+,
+  {
+    "slug": "gaming-setups",
+    "name": "Gaming Setups",
+    "description": "Console or PC, graphics or frame rate, controller or keyboard",
+    "questions": [
+      ["Have every game for free", "Have the best gaming setup imaginable"],
+      ["Play on PC forever", "Play on console forever"],
+      ["Have ultra-high graphics at 30 FPS", "Average graphics at 240 FPS"],
+      ["Have the fastest internet", "The most powerful gaming PC"],
+      ["Always use a controller", "Always use a keyboard and mouse"],
+      ["Play on a giant TV", "A high-end gaming monitor"]
     ]
   }
 ]

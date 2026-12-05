@@ -6,6 +6,7 @@ from django.core.management import call_command
 from django.test import Client, TestCase
 from django.urls import reverse
 
+from game.bank import CATEGORIES, QUESTIONS, in_category
 from game.models import Category, Question, Vote
 from history.models import Answer
 
@@ -91,7 +92,7 @@ class DeletingSeveralTests(TestCase):
         self.assertRedirects(page, LIST)
         self.assertContains(page, "3 questions deleted.")
         self.assertEqual(self.remaining(), 0)
-        self.assertEqual(Question.objects.count(), 334)
+        self.assertEqual(Question.objects.count(), QUESTIONS - 3)
         self.assertEqual(Vote.objects.get().question, kept)
 
     def test_one(self):
@@ -105,7 +106,7 @@ class DeletingSeveralTests(TestCase):
         self.assertContains(page, f'name="next" value="{url}"')
         page = self.client.post(DELETE, {"ids": ids, "next": url}, follow=True)
         self.assertRedirects(page, url)
-        self.assertContains(page, "15 questions")
+        self.assertContains(page, f"{in_category("food-drink") - 5} questions")
 
     def test_next_cannot_leave_the_site(self):
         evil = "https://evil.example/"
@@ -131,7 +132,7 @@ class DeletingSeveralTests(TestCase):
             page = send(DELETE, follow=True)
             self.assertRedirects(page, LIST)
             self.assertContains(page, "Select at least one question first.")
-        self.assertEqual(Question.objects.count(), 337)
+        self.assertEqual(Question.objects.count(), QUESTIONS)
 
     def test_nonsense_ids_are_ignored(self):
         bad = ["x", "", "-1", "1.5", "²", "9" * 40, "1 OR 1=1"]
@@ -139,7 +140,7 @@ class DeletingSeveralTests(TestCase):
             self.assertIn(send(DELETE, {"ids": bad}).status_code, (302, 404))
         page = self.client.post(DELETE, {"ids": [*bad, *self.ids]}, follow=True)
         self.assertContains(page, "3 questions deleted.")
-        self.assertEqual(Question.objects.count(), 334)
+        self.assertEqual(Question.objects.count(), QUESTIONS - 3)
 
     def test_repeated_ids_count_once(self):
         page = self.client.post(DELETE, {"ids": self.ids * 2}, follow=True)
@@ -158,7 +159,7 @@ class DeletingSeveralTests(TestCase):
 
     def test_both_lists_have_boxes(self):
         category = reverse("moderation:category", args=[self.category.pk])
-        for url, count in ((LIST, 25), (category, 20)):
+        for url, count in ((LIST, 25), (category, in_category("food-drink"))):
             page = self.client.get(url)
             self.assertContains(page, 'class="pick"', count=count)
             self.assertContains(page, "moderation/select.js")
@@ -203,14 +204,14 @@ class DeletingSeveralCategoriesTests(TestCase):
         self.client.force_login(self.player)
         for send in (self.client.get, self.client.post):
             self.assertEqual(send(self.DELETE, data).status_code, 403)
-        self.assertEqual(Category.objects.count(), 15)
+        self.assertEqual(Category.objects.count(), CATEGORIES)
 
     def test_needs_a_csrf_token(self):
         strict = Client(enforce_csrf_checks=True)
         strict.force_login(self.moderator)
         response = strict.post(self.DELETE, {"ids": self.ids})
         self.assertEqual(response.status_code, 403)
-        self.assertEqual(Category.objects.count(), 15)
+        self.assertEqual(Category.objects.count(), CATEGORIES)
 
     def test_needs_permission_to_delete_questions_too(self):
         partial = User.objects.create_user("partial")
@@ -228,11 +229,12 @@ class DeletingSeveralCategoriesTests(TestCase):
             )
         page = self.client.get(self.DELETE, {"ids": self.ids})
         self.assertContains(page, "Delete these 3 categories?")
-        self.assertContains(page, "60 questions and 2 votes will be deleted too.")
-        self.assertContains(page, "Delete 3 categories and 60 questions</button>")
+        total = Question.objects.filter(category__in=self.categories).count()
+        self.assertContains(page, f"{total} questions and 2 votes will be deleted too.")
+        self.assertContains(page, f"Delete 3 categories and {total} questions</button>")
         self.assertNotContains(page, "nothing left to play")
         self.assertEqual(list(page.context["categories"]), self.categories)
-        self.assertEqual(Category.objects.count(), 15)
+        self.assertEqual(Category.objects.count(), CATEGORIES)
 
     def test_confirmation_for_one_empty_category(self):
         category = Category.objects.create(name="<b>New</b>", slug="new")
@@ -253,12 +255,13 @@ class DeletingSeveralCategoriesTests(TestCase):
             Vote.objects.create(
                 question=category.questions.first(), user=self.player, choice="a"
             )
+        removed = Question.objects.filter(category__in=self.categories).count()
         page = self.client.post(self.DELETE, {"ids": self.ids}, follow=True)
         self.assertRedirects(page, self.LIST)
         self.assertContains(page, "3 categories deleted.")
         self.assertFalse(Category.objects.filter(pk__in=self.ids).exists())
-        self.assertEqual(Category.objects.count(), 12)
-        self.assertEqual(Question.objects.count(), 277)
+        self.assertEqual(Category.objects.count(), CATEGORIES - 3)
+        self.assertEqual(Question.objects.count(), QUESTIONS - removed)
         self.assertEqual(Vote.objects.get().question.category, kept)
 
     def test_one(self):
@@ -286,13 +289,13 @@ class DeletingSeveralCategoriesTests(TestCase):
             page = send(self.DELETE, follow=True)
             self.assertRedirects(page, self.LIST)
             self.assertContains(page, "Select at least one category first.")
-        self.assertEqual(Category.objects.count(), 15)
+        self.assertEqual(Category.objects.count(), CATEGORIES)
 
     def test_question_ids_do_not_delete_categories(self):
         ids = list(Question.objects.order_by("-pk").values_list("pk", flat=True)[:5])
         response = self.client.post(self.DELETE, {"ids": ids})
         self.assertEqual(response.status_code, 404)
-        self.assertEqual(Category.objects.count(), 15)
+        self.assertEqual(Category.objects.count(), CATEGORIES)
 
     def test_players_history_is_kept(self):
         question = self.categories[0].questions.first()
@@ -304,7 +307,7 @@ class DeletingSeveralCategoriesTests(TestCase):
 
     def test_list_has_boxes(self):
         page = self.client.get(self.LIST)
-        self.assertContains(page, 'class="pick"', count=15)
+        self.assertContains(page, 'class="pick"', count=CATEGORIES)
         self.assertContains(page, 'id="delete-selected"', count=1)
         self.assertContains(page, "moderation/select.js")
         page = self.client.get(self.LIST, {"q": "no such category"})

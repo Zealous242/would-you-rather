@@ -5,6 +5,7 @@ from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils.html import escape
 
+from .bank import CATEGORIES, QUESTIONS, in_category
 from .models import Category, Question, Vote
 
 
@@ -21,29 +22,30 @@ class GameTests(TestCase):
             reverse("game:vote", args=[question.pk]), {"choice": choice}
         )
 
-    def test_bank_has_fifteen_categories_and_reload_adds_nothing(self):
-        self.assertEqual(Category.objects.count(), 15)
-        self.assertEqual(Question.objects.count(), 337)
+    def test_bank_loads_everything_and_reload_adds_nothing(self):
+        self.assertEqual(Category.objects.count(), CATEGORIES)
+        self.assertEqual(Question.objects.count(), QUESTIONS)
         call_command("load_questions", "--add-missing", stdout=StringIO())
-        self.assertEqual(Question.objects.count(), 337)
+        self.assertEqual(Question.objects.count(), QUESTIONS)
 
     def test_reload_only_restores_deleted_questions_when_asked(self):
         Question.objects.first().delete()
         call_command("load_questions", stdout=StringIO())
-        self.assertEqual(Question.objects.count(), 336)
+        self.assertEqual(Question.objects.count(), QUESTIONS - 1)
         call_command("load_questions", "--add-missing", stdout=StringIO())
-        self.assertEqual(Question.objects.count(), 337)
+        self.assertEqual(Question.objects.count(), QUESTIONS)
 
     def test_gaming_categories_have_all_their_questions(self):
-        totals = {
-            "Gaming Superpowers": 25,
-            "Funny Gaming Scenarios": 25,
-            "Competitive Gaming": 26,
-            "Video Game Worlds": 26,
-            "Brutal Gaming Dilemmas": 25,
-        }
-        for name, total in totals.items():
-            self.assertEqual(Category.objects.get(name=name).questions.count(), total)
+        for name in (
+            "Gaming Superpowers",
+            "Funny Gaming Scenarios",
+            "Competitive Gaming",
+            "Video Game Worlds",
+            "Brutal Gaming Dilemmas",
+            "Gaming Setups",
+        ):
+            category = Category.objects.get(name=name)
+            self.assertEqual(category.questions.count(), in_category(category.slug))
         brutal = Category.objects.get(slug="brutal-gaming-dilemmas")
         # Split at the first "or", as the option itself has one in it.
         self.assertTrue(
@@ -66,7 +68,7 @@ class GameTests(TestCase):
             stdout=StringIO(),
         )
         # The two categories are back, after every other one...
-        self.assertEqual(Question.objects.count(), 336)
+        self.assertEqual(Question.objects.count(), QUESTIONS - 1)
         highest = Category.objects.exclude(slug__in=["gaming-superpowers", "video-game-worlds"])
         highest = max(c.order for c in highest)
         self.assertEqual(
@@ -103,13 +105,14 @@ class GameTests(TestCase):
         self.assertEqual(got, wanted)
 
     def test_no_category_draws_on_every_category_without_repeats(self):
-        data = [self.ask().json() for _ in range(337)]
-        self.assertEqual(len({d["id"] for d in data}), 337)
-        self.assertEqual(len({d["category"]["slug"] for d in data}), 15)
+        data = [self.ask().json() for _ in range(QUESTIONS)]
+        self.assertEqual(len({d["id"] for d in data}), QUESTIONS)
+        self.assertEqual(len({d["category"]["slug"] for d in data}), CATEGORIES)
         self.assertFalse(any(d["restarted"] for d in data))
 
     def test_exhausted_pool_restarts_without_immediate_repeat(self):
-        ids = [self.ask("food-drink").json()["id"] for _ in range(20)]
+        total = Question.objects.filter(category__slug="food-drink").count()
+        ids = [self.ask("food-drink").json()["id"] for _ in range(total)]
         data = self.ask("food-drink").json()
         self.assertTrue(data["restarted"])
         self.assertNotEqual(data["id"], ids[-1])
@@ -220,7 +223,7 @@ class GameTests(TestCase):
 
     def test_repeated_question_is_not_shown_as_already_answered(self):
         Question.objects.exclude(category__slug="food-drink").delete()
-        for _ in range(20):
+        for _ in range(Question.objects.count()):
             self.cast(Question.objects.get(pk=self.ask().json()["id"]), "a")
         repeat = self.ask().json()
         self.assertTrue(repeat["restarted"])

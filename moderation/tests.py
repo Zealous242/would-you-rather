@@ -6,6 +6,7 @@ from django.core.management import CommandError, call_command
 from django.test import Client, TestCase
 from django.urls import reverse
 
+from game.bank import QUESTIONS, in_category
 from game.models import Category, Question, Vote
 
 User = get_user_model()
@@ -47,7 +48,7 @@ class ModerationTests(TestCase):
                     f"{reverse('accounts:login')}?next={url}",
                     fetch_redirect_response=False,
                 )
-        self.assertEqual(Question.objects.count(), 337)
+        self.assertEqual(Question.objects.count(), QUESTIONS)
 
     def test_registered_players_are_refused(self):
         self.client.force_login(self.player)
@@ -55,7 +56,7 @@ class ModerationTests(TestCase):
             response = self.client.get(url)
             self.assertContains(response, "only for moderators", status_code=403)
             self.assertEqual(self.client.post(url, self.data()).status_code, 403)
-        self.assertEqual(Question.objects.count(), 337)
+        self.assertEqual(Question.objects.count(), QUESTIONS)
         self.question.refresh_from_db()
         self.assertNotEqual(self.question.option_a, "Eat soup in summer")
 
@@ -109,7 +110,7 @@ class ModerationTests(TestCase):
         strict = Client(enforce_csrf_checks=True)
         strict.force_login(self.moderator)
         self.assertEqual(strict.post(self.delete).status_code, 403)
-        self.assertEqual(Question.objects.count(), 337)
+        self.assertEqual(Question.objects.count(), QUESTIONS)
 
     # What they can do
 
@@ -162,7 +163,7 @@ class ModerationTests(TestCase):
             with self.subTest(changes):
                 response = self.client.post(ADD, self.data(**changes))
                 self.assertContains(response, "errorlist", count=1)
-        self.assertEqual(Question.objects.count(), 337)
+        self.assertEqual(Question.objects.count(), QUESTIONS)
 
     def test_question_can_be_saved_unchanged(self):
         data = self.data(
@@ -182,19 +183,19 @@ class ModerationTests(TestCase):
         def found(**params):
             return self.client.get(LIST, params).context["paginator"].count
 
-        self.assertEqual(found(), 337)
-        self.assertEqual(found(category="food-drink"), 20)
-        self.assertEqual(found(q="CHOCOLATE", category="food-drink"), 2)
+        self.assertEqual(found(), QUESTIONS)
+        self.assertEqual(found(category="food-drink"), in_category("food-drink"))
+        self.assertEqual(found(q="CHOCOLATE", category="food-drink"), 3)
         self.assertEqual(found(q="no such question"), 0)
         Question.objects.filter(pk=self.question.pk).update(is_active=False)
         self.assertEqual(found(status="hidden"), 1)
-        self.assertEqual(found(status="shown"), 336)
+        self.assertEqual(found(status="shown"), QUESTIONS - 1)
 
     def test_pages_keep_filters_and_survive_a_missing_page(self):
         page = self.client.get(LIST, {"q": "have", "page": 1})
         self.assertContains(page, "?q=have&amp;page=2")
         page = self.client.get(LIST, {"page": 99})
-        self.assertEqual(page.context["page_obj"].number, 14)
+        self.assertEqual(page.context["page_obj"].number, -(-QUESTIONS // 25))
 
     def test_returns_to_the_same_place_in_the_list(self):
         back = f"{LIST}?category=food-drink&page=1"
@@ -236,7 +237,7 @@ class ModerationTests(TestCase):
         page = self.client.get(LIST, {"category": "food-drink"})
         self.assertContains(page, 'id="change-dialog" data-load', count=1)
         # An edit and a delete link for each of the 20 questions.
-        self.assertContains(page, 'data-modal="change-dialog" href=', count=40)
+        self.assertContains(page, 'data-modal="change-dialog" href=', count=2 * in_category("food-drink"))
         self.assertContains(page, f'href="{self.edit}?next=')
         self.assertContains(page, f'href="{self.delete}?next=')
 
