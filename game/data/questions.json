@@ -668,4 +668,37 @@
       ["Have an anime opening play every time you walk into a room", "Have dramatic anime lighting whenever you get angry"]
     ]
   }
+,
+  {
+    "slug": "impossible-choices",
+    "name": "Impossible Choices",
+    "description": "Tough dilemmas with no easy answer",
+    "questions": [
+      ["Know the exact day the world will end", "Never know, even if it's tomorrow"],
+      ["Have everyone you love forget you", "Forget everyone you love"],
+      ["Lose every photo and video you've ever taken", "Lose every message anyone has ever sent you"],
+      ["Live one more year in perfect health", "Live twenty more years in constant mild pain"],
+      ["Find out every lie anyone has ever told you", "Never find out about any of them"],
+      ["Travel back in time once and never return", "Jump forward in time once and never come back"],
+      ["Undo the worst thing you've ever done", "Undo the worst thing anyone has ever done to you"],
+      ["Lose your sight for one year", "Lose your hearing for five years"],
+      ["Have your private thoughts published after you die", "Have every message you've ever sent published while you're alive"],
+      ["Double your own lifespan", "Double the lifespan of everyone you love"],
+      ["Never be able to say no", "Never be able to say yes"],
+      ["Hear everything your friends say about you behind your back", "Have your friends hear everything you say about them"],
+      ["Lose all your savings", "Lose your home and everything in it"],
+      ["Have to tell the truth for the rest of your life", "Have nobody ever believe a word you say"],
+      ["Go five years without your phone", "Go one year without seeing your family"],
+      ["Always feel slightly too cold", "Always feel slightly too hot"],
+      ["Give up your favourite hobby forever", "Give up your favourite food forever"],
+      ["Have a job you love that barely pays the bills", "Have a job you hate that pays brilliantly"],
+      ["Be stuck in a lift with your ex for 12 hours", "Be stuck in a lift with your boss for 12 hours"],
+      ["Spend a year completely alone in a remote cabin", "Spend a year without a single moment alone"],
+      ["Be the only person who remembers yesterday", "Be the only person who forgets it"],
+      ["Stay 30 forever but die at 60", "Age normally and live to 90"],
+      ["Lose the ability to read", "Lose the ability to speak"],
+      ["Get a true answer to any one question", "Have a one-hour conversation with anyone from history"],
+      ["End all hunger in the world, but nobody can ever know it was you", "Become world famous for an achievement that changes nothing"]
+    ]
+  }
 ]
