@@ -603,4 +603,69 @@
       ["Play on a giant TV", "A high-end gaming monitor"]
     ]
   }
+,
+  {
+    "slug": "bouldering",
+    "name": "Bouldering",
+    "description": "Bouldering outdoors and indoors",
+    "questions": [
+      ["Only climb slab for a year", "Only climb steep overhangs for a year"],
+      ["Flash every V4 for the rest of your life", "Project one V10 for a whole year and send it on the last day"],
+      ["Only ever climb on crimps", "Only ever climb on slopers"],
+      ["Never fall off the top hold again", "Never miss a dyno again"],
+      ["Have a perfect heel hook", "Have a perfect toe hook"],
+      ["Spend a month bouldering in Fontainebleau", "Spend a month bouldering in Rocklands"],
+      ["Have skin that never splits", "Have fingers that never get tired"],
+      ["Climb in shoes a size too small forever", "Climb in shoes a size too big forever"],
+      ["Always be given beta you didn't ask for", "Never be allowed to ask anyone for beta"],
+      ["Commit to a six-metre highball with three pads", "Do a 40-move sit-start traverse a foot off the ground"],
+      ["Have a +10 cm ape index", "Have finger tendons that can never get injured"],
+      ["Have the gym reset your project the day before you'd have sent it", "Send your hardest project with nobody there to see it"],
+      ["Be the best route setter in the world", "Be the best boulderer in the world"],
+      ["Only climb on plastic for the rest of your life", "Only climb on real rock for the rest of your life"],
+      ["Never have to queue for a problem again", "Never find a greasy hold again"],
+      ["Win Olympic gold in bouldering", "Make the first ascent of the hardest boulder in the world"],
+      ["Get a flapper every session", "Have climbing shoes so smelly that nobody climbs near you"],
+      ["Climb in a gym with only technical, balancy problems", "Climb in a gym with only big, powerful problems"],
+      ["Instantly know the beta for any boulder", "Be able to flash anything up to your hardest grade"],
+      ["Spend a winter bouldering in Bishop", "Spend a summer bouldering in Magic Wood"],
+      ["Have a 40-degree home wall in your living room", "Have free membership at every climbing gym in the world"],
+      ["Only climb problems covered in volumes", "Never touch a volume again"],
+      ["Have perfect friction but climb alone", "Have sweaty conditions but climb with your best friends"],
+      ["Be able to do a one-arm pull-up", "Be able to hold a front lever for a minute"],
+      ["Climb with a crowd cheering every move", "Climb in total silence with nobody watching"]
+    ]
+  },
+  {
+    "slug": "anime",
+    "name": "Anime",
+    "description": "",
+    "questions": [
+      ["Live in the world of One Piece", "Live in the world of Naruto"],
+      ["Own the Death Note", "Own Doraemon's 4D pocket"],
+      ["Join the Survey Corps", "Join the Hunter Association"],
+      ["Have the Sharingan", "Have the Byakugan"],
+      ["Eat any Devil Fruit you choose", "Master all three kinds of Haki"],
+      ["Be a Hashira in the Demon Slayer Corps", "Be a sorcerer at Jujutsu High"],
+      ["Have Gojo's Infinity", "Have All Might's One For All"],
+      ["Live inside a Studio Ghibli film", "Live inside a shonen battle anime"],
+      ["Only ever watch anime subbed", "Only ever watch anime dubbed"],
+      ["Have every anime skip its filler", "Have every anime get an ending faithful to the manga"],
+      ["Be trapped in Sword Art Online", "Be trapped in the world of Re:Zero"],
+      ["Have Saitama's power but never find a fight that excites you", "Be an average hero who loves every fight"],
+      ["Be trained by Jiraiya", "Be trained by Kakashi"],
+      ["Have Lelouch's Geass", "Have Edward Elric's alchemy"],
+      ["Survive in the world of Attack on Titan", "Survive in the world of Tokyo Ghoul"],
+      ["Watch your favourite anime again for the first time", "Have a new season of your favourite anime announced"],
+      ["Be a Stand user in JoJo's Bizarre Adventure", "Have a Quirk in My Hero Academia"],
+      ["Have Senku's scientific knowledge", "Have Killua's assassin training"],
+      ["Join the Straw Hat crew", "Join Team 7"],
+      ["Have Spike Spiegel's effortless cool", "Have Mob's psychic powers"],
+      ["Only watch one anime for the rest of your life", "Never be able to rewatch an anime"],
+      ["Have Totoro as your neighbour", "Ride the Catbus to work every day"],
+      ["Fight Madara Uchiha", "Fight Ryomen Sukuna"],
+      ["Read the manga ahead of the anime", "Wait and experience every twist in the anime"],
+      ["Have an anime opening play every time you walk into a room", "Have dramatic anime lighting whenever you get angry"]
+    ]
+  }
 ]
