@@ -35,7 +35,7 @@
     async function load(link) {
       loading?.abort();
       const request = (loading = new AbortController());
-      dialog.setAttribute("aria-label", link.textContent);
+      dialog.setAttribute("aria-label", link.title || link.textContent); // icons have no text
       content.innerHTML = '<p class="lead">Loading&hellip;</p>';
       cancel.focus();
       try {

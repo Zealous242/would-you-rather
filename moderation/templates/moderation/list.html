@@ -81,8 +81,8 @@
         <p class="meta">{% if not category %}{{ question.category.name }} &middot; {% endif %}{{ question.vote_count }} vote{{ question.vote_count|pluralize }}{% if question.vote_count %} ({{ question.percent_a }}% to {{ question.percent_b }}%){% endif %}{% if question.created_at %} &middot; Added <time datetime="{{ question.created_at|date:'c' }}" data-show="day">{{ question.created_at|date:'j M Y' }}</time>{% endif %}{% if not question.is_active %} &middot; <strong>Hidden</strong>{% endif %}</p>
       </div>
       <div class="actions">
-        <a data-modal="change-dialog" href="{% url 'moderation:edit' question.pk %}?next={{ request.get_full_path|urlencode:'' }}" aria-label="Edit: {{ question }}">Edit</a>
-        <a class="danger" data-modal="change-dialog" href="{% url 'moderation:delete' question.pk %}?next={{ request.get_full_path|urlencode:'' }}" aria-label="Delete: {{ question }}">Delete</a>
+        <a class="icon" data-modal="change-dialog" href="{% url 'moderation:edit' question.pk %}?next={{ request.get_full_path|urlencode:'' }}" aria-label="Edit: {{ question }}" title="Edit"><svg aria-hidden="true" focusable="false"><use href="#icon-edit"/></svg></a>
+        <a class="icon danger" data-modal="change-dialog" href="{% url 'moderation:delete' question.pk %}?next={{ request.get_full_path|urlencode:'' }}" aria-label="Delete: {{ question }}" title="Delete"><svg aria-hidden="true" focusable="false"><use href="#icon-delete"/></svg></a>
       </div>
     </li>
     {% empty %}
@@ -108,5 +108,6 @@
 </dialog>
 {% endif %}
 
+{% include "moderation/_icons.html" %}
 {% include "game/_change_dialog.html" %}
 {% endblock %}

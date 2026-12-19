@@ -5,6 +5,7 @@ from django.contrib.auth.models import Group, Permission
 from django.core.management import CommandError, call_command
 from django.test import Client, TestCase
 from django.urls import reverse
+from django.utils.html import escape
 
 from game.bank import QUESTIONS, in_category, matching
 from game.models import Category, Question, Vote
@@ -196,6 +197,18 @@ class ModerationTests(TestCase):
         self.assertContains(page, "?q=have&amp;page=2")
         page = self.client.get(LIST, {"page": 99})
         self.assertEqual(page.context["page_obj"].number, -(-QUESTIONS // 25))
+
+    def test_rows_have_icons_with_labels(self):
+        for url, row in (
+            (LIST, f": {self.question}"),
+            (reverse("moderation:categories"), f" category: {self.category.name}"),
+        ):
+            page = self.client.get(url, {"q": self.question.option_a} if url == LIST else {})
+            for word in ("Edit", "Delete"):
+                label = escape(f"{word}{row}")
+                self.assertContains(page, f'aria-label="{label}" title="{word}">', count=1)
+                self.assertContains(page, f'<symbol id="icon-{word.lower()}"', count=1)
+                self.assertContains(page, f'<use href="#icon-{word.lower()}"/>')
 
     def test_links_to_the_first_and_last_pages(self):
         last = -(-QUESTIONS // 25)
