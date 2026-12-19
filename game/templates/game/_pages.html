@@ -1,24 +1,25 @@
-{# Links between the pages of a list. Links that lead nowhere stay as plain text, so the others don't move. #}
+{# Links between the pages of a list. Links that lead nowhere stay as faded icons, so the others don't move. #}
 <nav class="pages" aria-label="Pages">
+  <!-- Icons: Font Awesome Free 6 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free -->
   {% if page_obj.has_previous %}
-  <a href="{% querystring page=1 %}">First</a>
-  <a href="{% querystring page=page_obj.previous_page_number %}">Previous</a>
+  <a href="{% querystring page=1 %}" aria-label="First page" title="First page"><svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160zm352-160l-160 160c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L301.3 256 438.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0z"/></svg></a>
+  <a href="{% querystring page=page_obj.previous_page_number %}" aria-label="Previous page" title="Previous page"><svg viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></a>
   {% else %}
-  <span class="off" aria-hidden="true">First</span>
-  <span class="off" aria-hidden="true">Previous</span>
+  <span class="off" aria-hidden="true"><svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160zm352-160l-160 160c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L301.3 256 438.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0z"/></svg></span>
+  <span class="off" aria-hidden="true"><svg viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
   {% endif %}
   <form method="get">
     {% for name, value in request.GET.items %}{% if name != "page" %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endif %}{% endfor %}
-    <label for="go-to-page">Page</label>
+    <label for="go-to-page" title="Page"><svg viewBox="0 0 384 512" aria-hidden="true" focusable="false"><path d="M64 0C28.7 0 0 28.7 0 64L0 448c0 35.3 28.7 64 64 64l256 0c35.3 0 64-28.7 64-64l0-288-128 0c-17.7 0-32-14.3-32-32L224 0 64 0zM256 0l0 128 128 0L256 0zM112 256l160 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-160 0c-8.8 0-16-7.2-16-16s7.2-16 16-16zm0 64l160 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-160 0c-8.8 0-16-7.2-16-16s7.2-16 16-16zm0 64l160 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-160 0c-8.8 0-16-7.2-16-16s7.2-16 16-16z"/></svg><span class="visually-hidden">Page</span></label>
     <input type="number" id="go-to-page" name="page" min="1" max="{{ paginator.num_pages }}" value="{{ page_obj.number }}" inputmode="numeric" autocomplete="off" required>
     <span>of {{ paginator.num_pages }}</span>
-    <button class="button outline" type="submit" aria-label="Go to page">Go</button>
+    <button class="button outline" type="submit" aria-label="Go to page" title="Go to page"><svg viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/></svg></button>
   </form>
   {% if page_obj.has_next %}
-  <a href="{% querystring page=page_obj.next_page_number %}">Next</a>
-  <a href="{% querystring page=paginator.num_pages %}">Last</a>
+  <a href="{% querystring page=page_obj.next_page_number %}" aria-label="Next page" title="Next page"><svg viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></a>
+  <a href="{% querystring page=paginator.num_pages %}" aria-label="Last page" title="Last page"><svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M470.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 256 265.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160zm-352 160l160-160c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L210.7 256 73.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0z"/></svg></a>
   {% else %}
-  <span class="off" aria-hidden="true">Next</span>
-  <span class="off" aria-hidden="true">Last</span>
+  <span class="off" aria-hidden="true"><svg viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+  <span class="off" aria-hidden="true"><svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M470.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 256 265.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160zm-352 160l160-160c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L210.7 256 73.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0z"/></svg></span>
   {% endif %}
 </nav>

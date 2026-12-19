@@ -199,18 +199,18 @@ class ModerationTests(TestCase):
 
     def test_links_to_the_first_and_last_pages(self):
         last = -(-QUESTIONS // 25)
-        first_link = '<a href="?sort=name&amp;page=1">First</a>'
-        last_link = f'<a href="?sort=name&amp;page={last}">Last</a>'
+        first_link = '<a href="?sort=name&amp;page=1" aria-label="First page"'
+        last_link = f'<a href="?sort=name&amp;page={last}" aria-label="Last page"'
         middle = self.client.get(LIST, {"sort": "name", "page": 3})
-        self.assertContains(middle, first_link, html=True)
-        self.assertContains(middle, last_link, html=True)
+        self.assertContains(middle, first_link)
+        self.assertContains(middle, last_link)
         # There's nothing to link to from the ends.
         start = self.client.get(LIST, {"sort": "name"})
-        self.assertNotContains(start, first_link, html=True)
-        self.assertContains(start, last_link, html=True)
+        self.assertNotContains(start, first_link)
+        self.assertContains(start, last_link)
         end = self.client.get(LIST, {"sort": "name", "page": last})
-        self.assertContains(end, first_link, html=True)
-        self.assertNotContains(end, last_link, html=True)
+        self.assertContains(end, first_link)
+        self.assertNotContains(end, last_link)
 
     def test_go_to_page_form(self):
         last = -(-QUESTIONS // 25)

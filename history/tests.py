@@ -310,11 +310,11 @@ class HistorySortingTests(TestCase):
             PlaySession(user=self.user, started_at=now, last_answered_at=now)
             for _ in range(60)
         )
-        first = '<a href="?sort=date&amp;page=1">First</a>'
-        last = '<a href="?sort=date&amp;page=4">Last</a>'
+        first = '<a href="?sort=date&amp;page=1" aria-label="First page"'
+        last = '<a href="?sort=date&amp;page=4" aria-label="Last page"'
         page = self.client.get(LIST, {"sort": "date", "page": 2})
-        self.assertContains(page, first, html=True)
-        self.assertContains(page, last, html=True)
+        self.assertContains(page, first)
+        self.assertContains(page, last)
         self.assertContains(
             page, '<input type="hidden" name="sort" value="date">', html=True
         )
