@@ -476,7 +476,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .choice.picked span { display: block; margin-bottom: 2px; font-size: .8rem; font-weight: 700; color: var(--mist); }
 
 /* Category picker */
-.picker-toggle { display: none; }
+.picker-toggle, .apply { display: none; }
 .picker-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 h2 { margin: 0; font-size: 1.1rem; color: var(--heading); }
 .reset {
@@ -702,6 +702,29 @@ kbd {
   .picker-body { display: none; padding: 16px 4px 0; }
   .picker-head:has([aria-expanded=true]) + .picker-body { display: block; }
   .picker-head h2 { display: none; }
+  /* While the menu is open, its buttons stay in view above the long list. */
+  .picker-head:has([aria-expanded=true]) {
+    position: sticky;
+    z-index: 10;
+    top: 0;
+    flex-wrap: wrap;
+    margin: 0 -16px;
+    padding: 10px 16px;
+    background: var(--bg);
+  }
+  [aria-expanded=true].picker-toggle { flex-basis: 100%; }
+  [aria-expanded=true] ~ .apply {
+    display: block;
+    flex: 1;
+    min-height: 48px;
+    padding: 0 16px;
+    border: 2px solid var(--cobalt);
+    border-radius: 99px;
+    background: var(--cobalt);
+    color: var(--white);
+    font-size: .92rem;
+    font-weight: 700;
+  }
   .picker-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .reset { min-height: 48px; }
   .reset:disabled { display: none; }

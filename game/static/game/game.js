@@ -163,6 +163,11 @@
     });
   }
 
+  function fitsSelection() {
+    const slugs = selectedSlugs();
+    return Boolean(question) && (!slugs.length || slugs.includes(question.category.slug));
+  }
+
   function selectionChanged() {
     updatePicker();
     updateAccountLinks();
@@ -170,10 +175,7 @@
     history.replaceState(null, "", search ? `?${search}` : location.pathname);
     // Once a choice is made, the new selection applies from the next question.
     if (state === "voting" || state === "answered") return;
-    const slugs = selectedSlugs();
-    const stillFits =
-      state === "asking" && (!slugs.length || slugs.includes(question.category.slug));
-    if (!stillFits) loadQuestion();
+    if (state !== "asking" || !fitsSelection()) loadQuestion();
   }
 
   boxes.forEach((box) => box.addEventListener("change", selectionChanged));
@@ -191,6 +193,16 @@
   $("picker-toggle").addEventListener("click", (event) => {
     const button = event.currentTarget;
     button.setAttribute("aria-expanded", button.getAttribute("aria-expanded") !== "true");
+  });
+
+  // On small screens, close the menu and go to a question from the chosen
+  // categories, even if the one on screen has just been answered.
+  $("apply").addEventListener("click", () => {
+    const toggle = $("picker-toggle");
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.focus({ preventScroll: true }); // this button is now hidden
+    window.scrollTo(0, 0);
+    if (state === "answered" && !fitsSelection()) loadQuestion();
   });
 
   document.addEventListener("keydown", (event) => {

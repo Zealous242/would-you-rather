@@ -244,6 +244,10 @@ class GameTests(TestCase):
         page = self.client.get(reverse("game:index"), {"category": "food-drink"})
         self.assertContains(page, 'id="reset" aria-label="Reset categories"', count=1)
 
+    def test_page_has_an_apply_button_beside_reset(self):
+        page = self.client.get(reverse("game:index"))
+        self.assertContains(page, 'id="apply">Apply Filters</button>', count=1)
+
     def test_question_is_introduced(self):
         page = self.client.get(reverse("game:index"))
         self.assertContains(
