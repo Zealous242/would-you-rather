@@ -71,6 +71,12 @@ class SessionList(OwnSessions, ListView):
         _, fields = SORTS.get(self.request.GET.get("sort"), SORTS["-date"])
         return super().get_queryset().order_by(*fields)
 
+    def paginate_queryset(self, queryset, page_size):
+        # Show the nearest page if the one asked for doesn't exist.
+        paginator = self.get_paginator(queryset, page_size)
+        page = paginator.get_page(self.request.GET.get("page"))
+        return paginator, page, page.object_list, page.has_other_pages()
+
     def get_context_data(self, **kwargs):
         return super().get_context_data(sorts=menu(SORTS), **kwargs)
 

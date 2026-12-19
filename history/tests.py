@@ -303,6 +303,25 @@ class HistorySortingTests(TestCase):
         self.assertContains(page, "?sort=-questions&amp;page=2")
         self.assertEqual(self.sessions[page.context["sessions"][0].pk], "old")
 
+    def test_page_controls(self):
+        self.assertNotContains(self.client.get(LIST), 'class="pages"')
+        now = timezone.now()
+        PlaySession.objects.bulk_create(
+            PlaySession(user=self.user, started_at=now, last_answered_at=now)
+            for _ in range(60)
+        )
+        first = '<a href="?sort=date&amp;page=1">First</a>'
+        last = '<a href="?sort=date&amp;page=4">Last</a>'
+        page = self.client.get(LIST, {"sort": "date", "page": 2})
+        self.assertContains(page, first, html=True)
+        self.assertContains(page, last, html=True)
+        self.assertContains(
+            page, '<input type="hidden" name="sort" value="date">', html=True
+        )
+        for typed, shown in (("3", 3), ("999", 4), ("cat", 1)):
+            page = self.client.get(LIST, {"page": typed})
+            self.assertContains(page, f'max="4" value="{shown}"')
+
     def test_no_sorting_for_a_single_session(self):
         self.client.force_login(self.other)
         page = self.client.get(LIST)
