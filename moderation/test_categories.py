@@ -473,7 +473,7 @@ class CategoryPageTests(TestCase):
             )
         total = in_category("food-drink") + 10
         pages = -(-total // 25)
-        self.assertContains(self.client.get(self.url), f"Page 1 of {pages}")
+        self.assertContains(self.client.get(self.url), f"<span>of {pages}</span>")
         page = self.client.get(self.url, {"page": pages})
         self.assertEqual(len(page.context["page_obj"]), total - 25 * (pages - 1))
         self.assertEqual({q.category for q in page.context["page_obj"]}, {self.category})

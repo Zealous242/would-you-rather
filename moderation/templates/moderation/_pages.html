@@ -1,0 +1,24 @@
+{# Links between the pages of a list. Links that lead nowhere stay as plain text, so the others don't move. #}
+<nav class="pages" aria-label="Pages">
+  {% if page_obj.has_previous %}
+  <a href="{% querystring page=1 %}">First</a>
+  <a href="{% querystring page=page_obj.previous_page_number %}">Previous</a>
+  {% else %}
+  <span class="off" aria-hidden="true">First</span>
+  <span class="off" aria-hidden="true">Previous</span>
+  {% endif %}
+  <form method="get">
+    {% for name, value in request.GET.items %}{% if name != "page" %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endif %}{% endfor %}
+    <label for="go-to-page">Page</label>
+    <input type="number" id="go-to-page" name="page" min="1" max="{{ paginator.num_pages }}" value="{{ page_obj.number }}" inputmode="numeric" autocomplete="off" required>
+    <span>of {{ paginator.num_pages }}</span>
+    <button class="button outline" type="submit" aria-label="Go to page">Go</button>
+  </form>
+  {% if page_obj.has_next %}
+  <a href="{% querystring page=page_obj.next_page_number %}">Next</a>
+  <a href="{% querystring page=paginator.num_pages %}">Last</a>
+  {% else %}
+  <span class="off" aria-hidden="true">Next</span>
+  <span class="off" aria-hidden="true">Last</span>
+  {% endif %}
+</nav>

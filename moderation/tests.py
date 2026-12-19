@@ -197,6 +197,36 @@ class ModerationTests(TestCase):
         page = self.client.get(LIST, {"page": 99})
         self.assertEqual(page.context["page_obj"].number, -(-QUESTIONS // 25))
 
+    def test_links_to_the_first_and_last_pages(self):
+        last = -(-QUESTIONS // 25)
+        first_link = '<a href="?sort=name&amp;page=1">First</a>'
+        last_link = f'<a href="?sort=name&amp;page={last}">Last</a>'
+        middle = self.client.get(LIST, {"sort": "name", "page": 3})
+        self.assertContains(middle, first_link, html=True)
+        self.assertContains(middle, last_link, html=True)
+        # There's nothing to link to from the ends.
+        start = self.client.get(LIST, {"sort": "name"})
+        self.assertNotContains(start, first_link, html=True)
+        self.assertContains(start, last_link, html=True)
+        end = self.client.get(LIST, {"sort": "name", "page": last})
+        self.assertContains(end, first_link, html=True)
+        self.assertNotContains(end, last_link, html=True)
+
+    def test_go_to_page_form(self):
+        last = -(-QUESTIONS // 25)
+        page = self.client.get(LIST, {"q": "have", "page": 2})
+        self.assertContains(page, '<input type="hidden" name="q" value="have">', html=True)
+        self.assertNotContains(page, 'type="hidden" name="page"')
+        self.assertContains(page, 'name="page" min="1"', count=1)
+        for typed, shown in (("7", 7), ("9999", last), ("cat", 1), ("", 1)):
+            page = self.client.get(LIST, {"page": typed})
+            self.assertEqual(page.context["page_obj"].number, shown)
+            self.assertContains(page, f'max="{last}" value="{shown}"')
+
+    def test_no_page_links_when_everything_fits(self):
+        page = self.client.get(LIST, {"q": "chocolate", "category": "food-drink"})
+        self.assertNotContains(page, 'class="pages"')
+
     def test_returns_to_the_same_place_in_the_list(self):
         back = f"{LIST}?category=food-drink&page=1"
         response = self.client.post(self.edit, self.data(next=back))
