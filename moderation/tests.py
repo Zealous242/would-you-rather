@@ -210,6 +210,14 @@ class ModerationTests(TestCase):
                 self.assertContains(page, f'<symbol id="icon-{word.lower()}"', count=1)
                 self.assertContains(page, f'<use href="#icon-{word.lower()}"/>')
 
+    def test_add_questions_icons(self):
+        page = self.client.get(LIST)
+        self.assertContains(page, 'aria-label="Add questions" title="Add questions">', count=1)
+        page = self.client.get(reverse("moderation:categories"))
+        label = escape(f"Add questions to {self.category.name}")
+        self.assertContains(page, f'aria-label="{label}" title="Add questions">', count=1)
+        self.assertContains(page, '<symbol id="icon-add"', count=1)
+
     def test_links_to_the_first_and_last_pages(self):
         last = -(-QUESTIONS // 25)
         first_link = '<a href="?sort=name&amp;page=1" aria-label="First page"'

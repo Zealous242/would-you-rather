@@ -18,7 +18,7 @@
       <h1>{% if category %}{{ category.name }}{% else %}Moderate questions{% endif %}</h1>
       {% if category.description %}<p class="meta">{{ category.description }}</p>{% endif %}
     </div>
-    {% if rows %}<a class="button" id="add-link" data-live data-modal="add-dialog" href="{% url 'moderation:add' %}?{% if category %}category={{ category.slug }}&amp;{% endif %}next={{ request.get_full_path|urlencode:'' }}">Add questions</a>{% endif %}
+    {% if rows %}<a class="button icon" id="add-link" data-live data-modal="add-dialog" href="{% url 'moderation:add' %}?{% if category %}category={{ category.slug }}&amp;{% endif %}next={{ request.get_full_path|urlencode:'' }}" aria-label="Add questions" title="Add questions"><svg aria-hidden="true" focusable="false"><use href="#icon-add"/></svg></a>{% endif %}
   </div>
 
   {% if messages %}

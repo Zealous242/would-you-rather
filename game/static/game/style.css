@@ -374,6 +374,8 @@ html:has(dialog[open]) { overflow: hidden; }
   font-weight: 700;
   text-decoration: none;
 }
+.moderate a.button.icon { width: 48px; padding: 0; }
+.button.icon svg { width: 20px; height: 20px; fill: currentColor; }
 .button:hover, .moderate a.button:hover { border-color: var(--navy); background: var(--navy); }
 .button.outline { border-color: var(--link); background: transparent; color: var(--link); }
 .button.outline:hover { background: var(--surface); color: var(--heading); }
@@ -418,7 +420,6 @@ html:has(dialog[open]) { overflow: hidden; }
 .is-hidden .pair { color: var(--muted); }
 .meta { margin: 3px 0 0; color: var(--muted); font-size: .9rem; }
 .actions { display: flex; flex: none; align-items: center; gap: 4px; }
-.actions a { padding: 8px; }
 .actions a.danger { color: var(--danger-text); }
 .actions a.icon { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 12px; }
 .actions a.icon:hover { background: var(--surface); }
@@ -691,8 +692,7 @@ kbd {
   .questions li:has(.pick) { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; }
   .questions li:has(.pick) .actions { grid-column: 2; }
   .question.linked { margin: -14px -14px 0; padding-bottom: 4px; }
-  .actions { margin-left: -8px; }
-  .actions:has(> .icon:first-child) { margin-left: -13px; }
+  .actions { margin-left: -13px; }
   .pages { flex-wrap: wrap; gap: 8px; }
   .pages form { order: -1; flex-basis: 100%; justify-content: center; }
   .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 16px 16px 20px; }
